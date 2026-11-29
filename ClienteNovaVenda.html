@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Novo orçamento ou venda · Vincula (protótipo)</title>
+<title>Orçamento / pedido de venda · Vincula (protótipo)</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,7 +39,7 @@ h1{letter-spacing:-.02em}
     <div style="font-size:11px;color:#7F97A6;padding:14px 12px 6px;letter-spacing:.08em;font-weight:600">MARCENARIA IPÊ LTDA</div>
     <a href="ClienteInicio.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Início</span></a>
     <div style="font-size:11px;color:#7F97A6;padding:14px 12px 6px;letter-spacing:.08em;font-weight:600">VENDAS</div>
-    <a class="on" href="ClienteNovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Novo orçamento ou venda</span></a>
+    <a class="on" href="ClienteNovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Orçamento / pedido de venda</span></a>
     <a href="ClientePDV.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h4"/></svg><span>PDV / caixa</span></a>
     <a href="ClienteNotas.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Notas fiscais</span></a>
     <a href="ClienteVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Passo a passo da venda</span></a>
@@ -59,12 +59,12 @@ h1{letter-spacing:-.02em}
 </div>
 </div>
 <template id="dc-tpl">
-    <div style="font-size:12px;color:#5A6B78;font-weight:500">Vendas › Novo orçamento ou venda</div>
+    <div style="font-size:12px;color:#5A6B78;font-weight:500">Vendas › Orçamento / pedido de venda</div>
 
     <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
       <div>
-        <h1 style="margin:0;font-size:26px">Novo orçamento ou venda</h1>
-        <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Monte os itens uma vez: salve como orçamento ou gere a venda direto.</p>
+        <h1 style="margin:0;font-size:26px">Novo orçamento ou pedido de venda</h1>
+        <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Escolha o cliente, insira os produtos e a forma de pagamento. Salve como orçamento ou gere o pedido de venda.</p>
       </div>
       <div role="group" aria-label="Tipo" style="display:flex;background:#E9EDF0;border-radius:10px;padding:4px;gap:4px">
         <template data-for="tipos" data-as="t"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></template>
@@ -76,9 +76,9 @@ h1{letter-spacing:-.02em}
         <section style="background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:20px;display:flex;flex-direction:column;gap:14px">
           <h2 style="margin:0;font-size:16px">Cliente</h2>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
-            <label>Cliente<select value="{{clienteSel}}" onChange="{{pickCliente}}"><template data-for="clientes" data-as="c"><option value="{{c.nome}}">{{c.label}}</option></template><option value="__novo">+ Cadastrar novo cliente</option></select></label>
-            <label>Vendedor<select><option>Carlos (dono)</option><option>Rita</option></select></label>
-            <label>Validade do orçamento<input value="10 dias"></label>
+            <label>Cliente *<select value="{{clienteSel}}" onChange="{{pickCliente}}"><option value="">Selecione o cliente…</option><template data-for="clientes" data-as="c"><option value="{{c.nome}}">{{c.label}}</option></template><option value="__novo">+ Cadastrar novo cliente</option></select></label>
+            <label>Vendedor<select value="{{vendedor}}" onChange="{{setVendedor}}"><option value="">Sem vendedor</option><option>Carlos (dono)</option><option>Rita</option></select></label>
+            <template data-if="ehOrc"><label>Validade do orçamento<input value="{{validade}}" onChange="{{setValidade}}"></label></template>
           </div>
           <template data-if="novoCli">
             <div style="border:1px dashed #0E7C6B;background:#F5FBF9;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px">
@@ -100,59 +100,85 @@ h1{letter-spacing:-.02em}
         </section>
         <section style="background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:20px;display:flex;flex-direction:column;gap:14px">
           <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
-            <h2 style="margin:0;font-size:16px">Itens</h2>
-            <span style="font-size:13px;color:#5A6B78">Clique em um produto ou serviço para adicionar</span>
+            <h2 style="margin:0;font-size:16px">Produtos e serviços</h2>
+            <a href="ClienteCadastros.html" style="font-size:13px;font-weight:600;color:#0E7C6B;text-decoration:none">+ Cadastrar produto</a>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <template data-for="catalogo" data-as="c">
-              <button onClick="{{c.add}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#F8FAFB;border:1px solid #E4E9EE;border-radius:10px;padding:10px 12px;min-height:44px;text-align:left">
-                <span style="font-size:13px;font-weight:600;color:#14212B">+ {{c.nome}}</span><span style="font-size:12px;color:#5A6B78">{{c.precoTxt}} · {{c.tipo}}</span>
-              </button>
-            </template>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px 150px auto;gap:10px;align-items:end">
+            <div style="position:relative;min-width:0">
+              <label>Produto ou serviço<input value="{{busca}}" onChange="{{setBusca}}" onKeyDown="{{teclaBusca}}" placeholder="Digite o nome ou o código…" autocomplete="off" aria-label="Buscar produto ou serviço"></label>
+              <template data-if="sugAberta">
+                <div role="listbox" style="position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #CBD4DB;border-radius:10px;box-shadow:0 8px 24px rgba(16,35,50,.15);z-index:20;max-height:320px;overflow:auto">
+                  <template data-for="achados" data-as="a">
+                    <button onClick="{{a.pick}}" role="option" style="display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:0;border-bottom:1px solid #EEF1F4;padding:10px 12px;text-align:left;min-height:48px">
+                      <span style="min-width:0"><span style="font-weight:600;font-size:14px;color:#14212B">{{a.nome}}</span><br><span style="font-size:12px;color:#5A6B78">{{a.cod}} · {{a.info}}</span></span>
+                      <span style="font-weight:700;font-size:14px;white-space:nowrap">{{a.preco}}</span>
+                    </button>
+                  </template>
+                </div>
+              </template>
+            </div>
+            <label>Quantidade<input value="{{addQtd}}" onChange="{{setAddQtd}}" onKeyDown="{{teclaAdd}}" inputmode="decimal" aria-label="Quantidade a adicionar"></label>
+            <label>Valor unitário (R$)<input value="{{addPreco}}" onChange="{{setAddPreco}}" onKeyDown="{{teclaAdd}}" inputmode="decimal" placeholder="Preço de tabela" aria-label="Valor unitário a adicionar"></label>
+            <button onClick="{{adicionar}}" style="background:#0B2239;color:#fff;border:1px solid #0B2239;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px">Adicionar</button>
           </div>
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;min-width:620px">
-              <thead><tr><th>Item</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th><th></th></tr></thead>
-              <tbody>
-                <template data-for="itens" data-as="i">
-                  <tr>
-                    <td><div style="font-weight:600">{{i.nome}}</div><div style="font-size:12px;color:#5A6B78">{{i.tipo}}</div><div style="font-size:12px;color:#B42318;font-weight:700">{{i.faltaTxt}}</div></td>
-                    <td><div style="display:flex;align-items:center;gap:6px">
-                      <button onClick="{{i.menos}}" aria-label="Diminuir" style="width:32px;height:32px;border-radius:8px;border:1px solid #CBD4DB;background:#fff;font-weight:700">−</button>
-                      <span style="min-width:24px;text-align:center;font-weight:600">{{i.qtd}}</span>
-                      <button onClick="{{i.mais}}" aria-label="Aumentar" style="width:32px;height:32px;border-radius:8px;border:1px solid #CBD4DB;background:#fff;font-weight:700">+</button>
-                    </div></td>
-                    <td>{{i.precoTxt}}</td>
-                    <td style="font-weight:600">{{i.totalTxt}}</td>
-                    <td><button onClick="{{i.tirar}}" style="background:none;border:0;color:#B42318;font-weight:600;font-size:13px;min-height:40px">Remover</button></td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
-          <template data-if="vazio"><p style="margin:0;font-size:14px;color:#5A6B78">Nenhum item ainda. Adicione produtos ou serviços acima.</p></template>
+          <template data-if="semAchados"><div style="font-size:13px;color:#A3470A">Nada encontrado com esse nome ou código. <a href="ClienteCadastros.html" style="color:#0E7C6B;font-weight:600">Cadastrar produto</a></div></template>
+          <template data-if="temAddErro"><div role="alert" style="font-size:13px;color:#B42318;font-weight:700">{{addErro}}</div></template>
+          <template data-if="temItens">
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;min-width:560px">
+                <thead><tr><th>Item</th><th style="width:90px">Qtd.</th><th style="width:130px">Valor unit. (R$)</th><th>Total</th><th></th></tr></thead>
+                <tbody>
+                  <template data-for="itens" data-as="i">
+                    <tr>
+                      <td><div style="font-weight:600">{{i.nome}}</div><div style="font-size:12px;color:#5A6B78">{{i.cod}} · {{i.info}}</div><div style="font-size:12px;color:#A3470A">{{i.difPreco}}</div><div style="font-size:12px;color:#B42318;font-weight:700">{{i.faltaTxt}}</div></td>
+                      <td><input value="{{i.qtdTxt}}" onChange="{{i.setQtd}}" inputmode="decimal" aria-label="Quantidade" style="width:80px;box-sizing:border-box"></td>
+                      <td><input value="{{i.precoTxt}}" onChange="{{i.setPreco}}" inputmode="decimal" aria-label="Valor unitário" style="width:118px;box-sizing:border-box"></td>
+                      <td style="font-weight:700;white-space:nowrap">{{i.totalTxt}}</td>
+                      <td style="text-align:right"><button onClick="{{i.tirar}}" aria-label="Remover item" style="background:none;border:0;color:#B42318;font-weight:600;font-size:13px;min-height:40px;white-space:nowrap">Remover</button></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+          <template data-if="vazio"><p style="margin:0;font-size:14px;color:#5A6B78">Nenhum item ainda. Digite o nome ou o código acima, escolha na lista, ajuste quantidade e valor e clique em Adicionar (ou tecle Enter).</p></template>
         </section>
         <section style="background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:20px;display:flex;flex-direction:column;gap:14px">
-          <h2 style="margin:0;font-size:16px">Pagamento e entrega</h2>
-          <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <template data-for="pagtos" data-as="p"><button onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></template>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+            <h2 style="margin:0;font-size:16px">Pagamento</h2>
+            <a href="ClienteCadastros.html#pag" style="font-size:13px;font-weight:600;color:#0E7C6B;text-decoration:none">+ Cadastrar forma de pagamento</a>
           </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
+            <label style="grid-column:span 2;min-width:0">Forma de pagamento *<select value="{{forma}}" onChange="{{setForma}}"><option value="">Selecione…</option><template data-for="formasOpts" data-as="o"><option value="{{o.v}}">{{o.l}}</option></template></select></label>
+            <template data-if="temForma">
+              <label>Parcelas<input value="{{pParcelas}}" onChange="{{setPParcelas}}" inputmode="numeric"></label>
+              <label>Intervalo (dias)<input value="{{pIntervalo}}" onChange="{{setPIntervalo}}" inputmode="numeric"></label>
+              <label>Entrada (%)<input value="{{pEntrada}}" onChange="{{setPEntrada}}" inputmode="decimal"></label>
+            </template>
+          </div>
+          <template data-if="semForma"><p style="margin:0;font-size:13px;color:#5A6B78">Escolha uma das formas cadastradas pela empresa. Para criar outra, use “+ Cadastrar forma de pagamento”.</p></template>
+          <template data-if="temParcelas">
+            <div style="font-size:13px;color:#3D4D59;font-weight:600">{{condicao}}</div>
+            <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th>Parcela</th><th>Vencimento</th><th>Valor</th></tr></thead><tbody>
+              <template data-for="parcelas" data-as="p"><tr><td>{{p.n}}</td><td>{{p.venc}}</td><td style="font-weight:600;white-space:nowrap">{{p.v}}</td></tr></template>
+            </tbody></table></div>
+            <div style="font-size:12px;color:#5A6B78">{{taxaTxt}}</div>
+          </template>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
-            <label>Entrega<select><option>Entrega própria</option><option>Retirada na loja</option><option>Transportadora</option></select></label>
-            <label>Observações<input value="Montagem inclusa"></label>
+            <label>Entrega<select value="{{entrega}}" onChange="{{setEntrega}}"><option>Entrega própria</option><option>Retirada na loja</option><option>Transportadora</option></select></label>
+            <label>Observações<input value="{{obs}}" onChange="{{setObs}}" placeholder="Opcional"></label>
           </div>
         </section>
       </div>
       <aside style="flex:1 1 280px;max-width:360px;background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px">
         <h2 style="margin:0;font-size:16px">Resumo</h2>
         <div style="display:flex;justify-content:space-between"><span>Subtotal</span><strong>{{subtotalTxt}}</strong></div>
-        <div style="display:flex;flex-direction:column;gap:6px"><span>Desconto</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap"><template data-for="descontos" data-as="d"><button onClick="{{d.pick}}" style="{{d.style}}">{{d.label}}</button></template></div>
-        </div>
-        <div style="display:flex;justify-content:space-between;color:#5A6B78"><span>Desconto aplicado</span><span>− {{descontoTxt}}</span></div>
+        <div style="display:flex;justify-content:space-between;color:#5A6B78"><span>Itens</span><span>{{nItens}}</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px"><label style="min-width:0">Desconto (%)<input value="{{desc}}" onChange="{{setDesc}}" inputmode="decimal" style="width:100%;box-sizing:border-box"></label><label style="min-width:0">Frete (R$)<input value="{{frete}}" onChange="{{setFrete}}" inputmode="decimal" style="width:100%;box-sizing:border-box"></label></div>
+        <div style="display:flex;justify-content:space-between;color:#5A6B78"><span>Desconto</span><span>− {{descontoTxt}}</span></div>
+        <div style="display:flex;justify-content:space-between;color:#5A6B78"><span>Frete</span><span>+ {{freteTxt}}</span></div>
         <div style="display:flex;justify-content:space-between;font-size:20px;border-top:1px solid #EEF1F4;padding-top:12px"><span style="font-weight:600">Total</span><strong>{{totalTxt}}</strong></div>
-        <div style="font-size:13px;color:#3D4D59;background:#F8FAFB;border-radius:10px;padding:10px">{{parcelasTxt}}</div>
-        <template data-if="temVErro"><div role="alert" style="font-size:13px;color:#B42318;font-weight:700">{{vErro}}</div></template>
+        <template data-if="temErro"><div role="alert" style="font-size:13px;color:#B42318;font-weight:700">{{erro}}</div></template>
         <button onClick="{{salvar}}" style="background:#0E7C6B;color:#fff;border:1px solid #0E7C6B;border-radius:8px;padding:13px;font-weight:700;font-size:15px;min-height:48px">{{botao}}</button>
         <a href="demo/Orcamento-0219.pdf" download style="text-align:center;background:#fff;border:1px solid #CBD4DB;border-radius:8px;padding:11px;font-weight:600;font-size:14px;text-decoration:none;color:#14212B">Baixar PDF de exemplo</a>
       </aside>
@@ -161,11 +187,11 @@ h1{letter-spacing:-.02em}
     <template data-if="salvo">
       <section role="status" style="background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
         <span style="background:#ECF7F4;color:#0A5F52;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700">{{okTitulo}}</span>
-        <h2 style="margin:0;font-size:22px">{{okNumero}} · {{totalTxt}}</h2>
+        <h2 style="margin:0;font-size:22px">{{okNumero}} · {{okTotal}}</h2>
         <p style="margin:0;font-size:14px;color:#3D4D59;max-width:620px">{{okTexto}}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a href="demo/Orcamento-0219.pdf" download style="background:#fff;border:1px solid #CBD4DB;border-radius:8px;padding:11px 14px;font-weight:600;font-size:14px;text-decoration:none;color:#14212B">Baixar PDF</a>
-          <a href="ClienteVenda.html" style="background:#0E7C6B;color:#fff;text-decoration:none;border-radius:8px;padding:12px 14px;font-weight:600;font-size:14px">Acompanhar até a nota fiscal →</a>
+          <a href="ClienteNotas.html#emitir" style="background:#0E7C6B;color:#fff;text-decoration:none;border-radius:8px;padding:12px 14px;font-weight:600;font-size:14px">Emitir a nota fiscal →</a>
           <button onClick="{{novo}}" style="background:#fff;border:1px solid #CBD4DB;border-radius:8px;padding:11px 14px;font-weight:600;font-size:14px;min-height:44px">Criar outro</button>
         </div>
       </section>
@@ -337,6 +363,30 @@ class Component extends DCLogic {
     return fetch('http://127.0.0.1:8787' + caminho, op).then((r) => r.json()).finally(() => { if (t) clearTimeout(t); });
   }
   emissorStatus() { return this.emissorReq('/status', null, 2500).then((r) => Object.assign({ online: true }, r)).catch(() => ({ online: false, empresas: [] })); }
+  tiposPag() { return [['01', 'Dinheiro'], ['17', 'Pix'], ['03', 'Cartão de crédito'], ['04', 'Cartão de débito'], ['15', 'Boleto bancário'], ['05', 'Crédito na loja (crediário)'], ['02', 'Cheque'], ['16', 'Depósito bancário'], ['18', 'Transferência bancária'], ['10', 'Vale-alimentação'], ['99', 'Outros']]; }
+  formasSeed() { return [
+    { id: 'pix', nome: 'Pix', tPag: '17', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'din', nome: 'Dinheiro', tPag: '01', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'deb', nome: 'Cartão de débito', tPag: '04', parcelas: 1, intervalo: 1, entrada: 0, taxa: 1.5, ativa: true },
+    { id: 'cred', nome: 'Cartão de crédito em até 6x', tPag: '03', parcelas: 6, intervalo: 30, entrada: 0, taxa: 3.5, ativa: true },
+    { id: 'bol', nome: 'Boleto 30/60/90', tPag: '15', parcelas: 3, intervalo: 30, entrada: 0, taxa: 0, ativa: true },
+    { id: 'ent', nome: 'Entrada de 50% + 30 dias', tPag: '05', parcelas: 2, intervalo: 30, entrada: 50, taxa: 0, ativa: true }
+  ]; }
+  formasPag() { return this.db('formaspag_' + this.empresaId(), this.formasSeed()); }
+  condicaoTxt(f) { if (!f) return ''; if ((f.parcelas || 1) <= 1) return (f.intervalo || 0) === 0 ? 'À vista' : 'Em ' + f.intervalo + ' dia(s)'; return (f.entrada ? f.entrada + '% de entrada + ' : '') + f.parcelas + (f.entrada ? ' parcelas' : 'x') + ' a cada ' + f.intervalo + ' dias'; }
+  gerarParcelas(total, f, dataBase) {
+    const r2 = (n) => Math.round(n * 100) / 100; const n = Math.max(1, parseInt(f.parcelas, 10) || 1); const iv = Math.max(0, parseInt(f.intervalo, 10) || 0);
+    const base = dataBase || new Date(); const out = []; let resto = total;
+    const ent = f.entrada && n > 1 ? r2(total * f.entrada / 100) : 0;
+    for (let i = 0; i < n; i++) {
+      let v;
+      if (ent && i === 0) v = ent; else if (i === n - 1) v = r2(resto); else v = r2((total - ent) / (ent ? n - 1 : n));
+      resto = r2(resto - v);
+      const d = new Date(base); d.setDate(d.getDate() + (ent ? (i === 0 ? 0 : iv * i) : (n === 1 ? iv : iv * (i + 1))));
+      out.push({ n: i + 1, de: n, venc: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(), v, noAto: (ent && i === 0) || (n === 1 && iv === 0) });
+    }
+    return out;
+  }
   empresaId() { if (true) return 'ipe'; if (this.state.__emp) return this.state.__emp; try { return localStorage.getItem('vincula_empresa') || 'ipe'; } catch (e) { return 'ipe'; } }
   empresa() { const id = this.empresaId(); return this.lista().find((x) => x.id === id) || this.lista()[0]; }
   selecionar(id) { try { localStorage.setItem('vincula_empresa', id); } catch (e) {} }
@@ -350,69 +400,131 @@ class Component extends DCLogic {
 
   constructor(p) {
     super(p);
-    this.state = { cliente: 'Carlos Mendes', novoCli: false, nc: { nome: '', doc: '', cidade: '', fone: '' }, ncErro: '', tipo: 'orc', pag: 'entrada', desc: 5, salvo: false, itens: [{ id: 'mesa', qtd: 1 }, { id: 'cad', qtd: 6 }] };
+    this.state = { cliente: '', vendedor: '', novoCli: false, nc: { nome: '', doc: '', cidade: '', fone: '' }, ncErro: '', tipo: 'orc', salvo: false, itens: [],
+      busca: '', sugAberta: false, sel: null, addQtd: '1', addPreco: '', addErro: '', desc: '0', frete: '0', forma: '', parc: null, entrega: 'Entrega própria', obs: '', validade: '10 dias', erro: '' };
   }
   _rv() {
-    const ms = this.movs();
-    const cat = this.produtos().map((p) => ({ id: p.id, nome: p.nome, preco: p.preco, ctrl: p.tipo === 'Produto' && p.ctrl, prod: p, unid: p.unid,
-      tipo: p.tipo === 'Serviço' ? 'Serviço · NFS-e' : (p.ctrl ? 'Produto · estoque ' + String(this.saldo(p, ms)).replace('.', ',') : 'Produto sob medida') }));
-    const fmt = (n) => 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     const st = this.state;
+    const eid = this.empresa().id;
+    const ms = this.movs();
+    const fmt = (n) => 'R$ ' + (Number(n) || 0).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const fmtN = (n) => (Number(n) || 0).toFixed(2).replace('.', ',');
+    const lerN = (s) => { s = String(s == null ? '' : s).trim().replace(/[R$\s%]/g, ''); if (s.indexOf(',') < 0 && /^\d+\.\d{1,4}$/.test(s)) return parseFloat(s) || 0; return parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0; };
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const prods = this.produtos();
+    const info = (p) => p.tipo === 'Serviço' ? 'Serviço · NFS-e' : (p.ctrl ? 'Estoque ' + String(this.saldo(p, ms)).replace('.', ',') + ' ' + p.unid : 'Produto sob medida');
     const clientesLista = this.clientes();
-    const setItens = (fn) => this.setState({ itens: fn(st.itens.map((x) => Object.assign({}, x))) });
-    const catalogo = cat.map((c) => ({ ...c, precoTxt: fmt(c.preco), add: () => setItens((l) => { const e = l.find((x) => x.id === c.id); if (e) e.qtd += 1; else l.push({ id: c.id, qtd: 1 }); return l; }) }));
-    let sub = 0;
-    const itens = st.itens.filter((it) => cat.some((x) => x.id === it.id)).map((it) => {
-      const c = cat.find((x) => x.id === it.id); const tot = c.preco * it.qtd; sub += tot;
-      const sd = c.ctrl ? this.saldo(c.prod, ms) : null;
-      return { id: c.id, ctrl: c.ctrl, nome: c.nome, tipo: c.tipo, qtd: it.qtd, falta: c.ctrl && it.qtd > sd, faltaTxt: c.ctrl && it.qtd > sd ? 'Estoque insuficiente: saldo ' + String(sd).replace('.', ',') + ' ' + c.unid : '', precoTxt: fmt(c.preco), totalTxt: fmt(tot),
-        mais: () => setItens((l) => { l.find((x) => x.id === it.id).qtd += 1; return l; }),
-        menos: () => setItens((l) => { const e = l.find((x) => x.id === it.id); e.qtd = Math.max(1, e.qtd - 1); return l; }),
-        tirar: () => setItens((l) => l.filter((x) => x.id !== it.id)) };
-    });
-    const dv = sub * st.desc / 100; const total = sub - dv;
-    const pill = (on) => 'border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;min-height:40px;' + (on ? 'background:#0B2239;color:#fff;border:1px solid #0B2239' : 'background:#fff;color:#14212B;border:1px solid #CBD4DB');
-    const pagOpts = [['vista', 'À vista (Pix)'], ['entrada', '50% entrada + 30 dias'], ['cartao', 'Cartão em até 6x'], ['boleto', 'Boleto 30/60/90']];
-    const pagtos = pagOpts.map((p) => ({ label: p[1], pick: () => this.setState({ pag: p[0] }), style: pill(st.pag === p[0]) }));
-    const descontos = [0, 5, 10, 15].map((d) => ({ label: d + '%', pick: () => this.setState({ desc: d }), style: pill(st.desc === d) }));
-    const parc = { vista: 'Pagamento único de ' + fmt(total) + ' no Pix.', entrada: 'Entrada de ' + fmt(total / 2) + ' + ' + fmt(total / 2) + ' em 30 dias.', cartao: 'Até 6x de ' + fmt(total / 6) + ' no cartão.', boleto: '3 boletos de ' + fmt(total / 3) + ' (30, 60 e 90 dias).' }[st.pag];
-    const seg = (on) => 'border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;min-height:40px;' + (on ? 'background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)' : 'background:transparent;color:#5A6B78');
     const orc = st.tipo === 'orc';
+
+    // ---------- busca e inclusão de itens ----------
+    const b = norm(st.busca);
+    const achados = b ? prods.filter((p) => norm(p.nome + ' ' + (p.cod || '') + ' ' + (p.ncm || '')).indexOf(b) >= 0).slice(0, 8) : [];
+    const escolher = (p) => this.setState({ sel: p.id, busca: p.nome, sugAberta: false, addPreco: fmtN(p.preco), addQtd: this.state.addQtd || '1', addErro: '' });
+    const adicionar = () => {
+      const p = prods.find((x) => x.id === st.sel) || (achados.length === 1 ? achados[0] : null);
+      if (!p) return this.setState({ addErro: b ? 'Escolha um item da lista (ou cadastre o produto em Cadastros).' : 'Digite o nome ou o código do produto.' });
+      const q = lerN(st.addQtd); const pr = st.sel === p.id ? lerN(st.addPreco) : p.preco;
+      if (!(q > 0)) return this.setState({ addErro: 'Informe a quantidade.' });
+      if (!(pr > 0)) return this.setState({ addErro: 'Informe o valor unitário.' });
+      const l = st.itens.map((x) => Object.assign({}, x));
+      const e = l.find((x) => x.id === p.id && x.preco === pr);
+      if (e) e.qtd = r2(e.qtd + q); else l.push({ id: p.id, qtd: q, preco: pr });
+      this.setState({ itens: l, busca: '', sel: null, addQtd: '1', addPreco: '', sugAberta: false, addErro: '', erro: '' });
+    };
+    const setItem = (k, campo, v) => { const l = this.state.itens.map((x) => Object.assign({}, x)); l[k][campo + 'Txt'] = v; const n = lerN(v); if (n > 0) l[k][campo] = n; this.setState({ itens: l, erro: '' }); };
+    let sub = 0;
+    const itens = st.itens.map((it, k) => {
+      const p = prods.find((x) => x.id === it.id); if (!p) return null;
+      const tot = r2(it.qtd * it.preco); sub += tot;
+      const ctrl = p.tipo === 'Produto' && p.ctrl;
+      const sd = ctrl ? this.saldo(p, ms) : null;
+      return { id: p.id, ctrl, nome: p.nome, cod: p.cod || '', info: info(p), qtd: it.qtd, preco: it.preco,
+        qtdTxt: it.qtdTxt != null ? it.qtdTxt : String(it.qtd).replace('.', ','), precoTxt: it.precoTxt != null ? it.precoTxt : fmtN(it.preco), totalTxt: fmt(tot),
+        falta: ctrl && it.qtd > sd, faltaTxt: ctrl && it.qtd > sd ? 'Estoque insuficiente: saldo ' + String(sd).replace('.', ',') + ' ' + p.unid : '',
+        difPreco: Math.abs(it.preco - p.preco) > 0.004 ? 'Preço de tabela ' + fmt(p.preco) : '',
+        setQtd: (e) => setItem(k, 'qtd', e.target.value), setPreco: (e) => setItem(k, 'preco', e.target.value),
+        tirar: () => this.setState({ itens: this.state.itens.filter((_, j) => j !== k) }) };
+    }).filter(Boolean);
+    sub = r2(sub);
+    const descPct = Math.min(100, Math.max(0, lerN(st.desc)));
+    const dv = r2(sub * descPct / 100); const frete = Math.max(0, lerN(st.frete));
+    const total = r2(sub - dv + frete);
+
+    // ---------- forma de pagamento ----------
+    const formas = this.formasPag().filter((f) => f.ativa !== false);
+    const f = formas.find((x) => x.id === st.forma);
+    const parcCfg = f ? Object.assign({ parcelas: f.parcelas, intervalo: f.intervalo, entrada: f.entrada }, st.parc || {}) : null;
+    const parcelas = f && total > 0 ? this.gerarParcelas(total, parcCfg) : [];
+    const taxaV = f && f.taxa ? r2(total * f.taxa / 100) : 0;
+    const setParc = (k) => (e) => this.setState({ parc: Object.assign({}, this.state.parc || {}, { [k]: k === 'entrada' ? Math.min(99, Math.max(0, lerN(e.target.value))) : Math.max(k === 'parcelas' ? 1 : 0, parseInt(e.target.value, 10) || 0) }) });
+
+    const seg = (on) => 'border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;min-height:40px;' + (on ? 'background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)' : 'background:transparent;color:#5A6B78');
+    const salvar = () => {
+      if (!st.cliente) return this.setState({ erro: 'Escolha o cliente.' });
+      if (!itens.length) return this.setState({ erro: 'Adicione pelo menos um produto ou serviço.' });
+      if (!f) return this.setState({ erro: 'Escolha a forma de pagamento.' });
+      if (!orc && itens.some((i) => i.falta)) return this.setState({ erro: 'Falta estoque para: ' + itens.filter((i) => i.falta).map((i) => i.nome).join(', ') + '. Ajuste a quantidade, lance a entrada no Estoque ou salve como orçamento.' });
+      const chave = 'vendas_' + eid;
+      const ant = this.db(chave, []);
+      const n = orc ? 'Orçamento nº ' + String(219 + ant.filter((x) => x.tipo === 'orc').length).padStart(4, '0') : 'Pedido nº ' + (1044 + ant.filter((x) => x.tipo !== 'orc').length);
+      const pagTxt = f.nome + (parcelas.length > 1 ? ' · ' + parcelas.length + ' parcelas' : '');
+      const reg = { tipo: st.tipo, num: n, cliente: st.cliente, vendedor: st.vendedor, itens: itens.map((i) => String(i.qtd).replace('.', ',') + 'x ' + i.nome).join(', '),
+        itensDet: itens.map((i) => ({ id: i.id, nome: i.nome, qtd: i.qtd, preco: i.preco })), desconto: descPct, frete, pag: pagTxt, formaId: f.id, tPag: f.tPag,
+        parcelas, total: fmt(total), totalN: total, data: new Date().toLocaleDateString('pt-BR'), entrega: st.entrega, obs: st.obs };
+      this.dbSet(chave, [reg].concat(ant));
+      if (!orc) {
+        const dt = new Date().toLocaleDateString('pt-BR');
+        const mv = itens.filter((i) => i.ctrl).map((i, k) => ({ id: 'v' + Date.now() + '_' + k, data: dt, prod: i.id, q: -i.qtd, tipo: 'Saída', motivo: 'Venda', doc: n, venda: n }));
+        if (mv.length) this.addMovs(mv);
+        // contas a receber conforme as parcelas
+        const lanc = parcelas.map((pc) => ({ id: 'r' + Date.now() + '_' + pc.n, tipo: 'Receita', desc: n + (pc.de > 1 ? ' · parcela ' + pc.n + '/' + pc.de : ''), pessoa: st.cliente, cat: 'Vendas', venc: pc.venc, v: pc.v, valor: fmt(pc.v), pago: !!pc.noAto, rec: ' · ' + f.nome }));
+        this.dbSet('lanc_' + eid, lanc.concat(this.db('lanc_' + eid, [])));
+      }
+      this.setState({ salvo: true, ultimo: n, ultimoTotal: fmt(total), erro: '' });
+    };
     return {
-      tipos: [{ label: 'Orçamento', pick: () => this.setState({ tipo: 'orc' }), style: seg(orc) }, { label: 'Venda', pick: () => this.setState({ tipo: 'venda' }), style: seg(!orc) }],
-      vErro: orc ? '' : (st.vErro || ''), temVErro: !orc && !!st.vErro && itens.some((i) => i.falta),
-      catalogo, itens, vazio: itens.length === 0, pagtos, descontos, parcelasTxt: parc,
-      subtotalTxt: fmt(sub), descontoTxt: fmt(dv), totalTxt: fmt(total),
-      botao: orc ? 'Salvar orçamento' : 'Gerar venda',
+      tipos: [{ label: 'Orçamento', pick: () => this.setState({ tipo: 'orc', erro: '' }), style: seg(orc) }, { label: 'Pedido de venda', pick: () => this.setState({ tipo: 'venda', erro: '' }), style: seg(!orc) }],
+      ehOrc: orc,
+      // busca
+      busca: st.busca, setBusca: (e) => this.setState({ busca: e.target.value, sel: null, sugAberta: true, addErro: '' }),
+      teclaBusca: (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!st.sel && achados.length) escolher(achados[0]); else adicionar(); } if (e.key === 'Escape') this.setState({ sugAberta: false }); },
+      teclaAdd: (e) => { if (e.key === 'Enter') { e.preventDefault(); adicionar(); } },
+      sugAberta: st.sugAberta && achados.length > 0 && !st.sel, semAchados: st.sugAberta && !!b && achados.length === 0 && !st.sel,
+      achados: achados.map((p) => ({ nome: p.nome, cod: p.cod || '', preco: fmt(p.preco), info: info(p), pick: () => escolher(p) })),
+      addQtd: st.addQtd, setAddQtd: (e) => this.setState({ addQtd: e.target.value, addErro: '' }),
+      addPreco: st.addPreco, setAddPreco: (e) => this.setState({ addPreco: e.target.value, addErro: '' }),
+      adicionar, addErro: st.addErro, temAddErro: !!st.addErro,
+      itens, vazio: itens.length === 0, temItens: itens.length > 0,
+      // totais
+      desc: st.desc, setDesc: (e) => this.setState({ desc: e.target.value }), frete: st.frete, setFrete: (e) => this.setState({ frete: e.target.value }),
+      subtotalTxt: fmt(sub), descontoTxt: fmt(dv), freteTxt: fmt(frete), totalTxt: fmt(total), nItens: String(itens.length),
+      // pagamento
+      formasOpts: formas.map((x) => ({ v: x.id, l: x.nome })), forma: st.forma, setForma: (e) => this.setState({ forma: e.target.value, parc: null, erro: '' }),
+      temForma: !!f, semForma: !f, condicao: f ? this.condicaoTxt(parcCfg) : '',
+      pParcelas: parcCfg ? String(parcCfg.parcelas) : '', pIntervalo: parcCfg ? String(parcCfg.intervalo) : '', pEntrada: parcCfg ? String(parcCfg.entrada || 0) : '',
+      setPParcelas: setParc('parcelas'), setPIntervalo: setParc('intervalo'), setPEntrada: setParc('entrada'),
+      parcelas: parcelas.map((p) => ({ n: p.n + '/' + p.de, venc: p.venc + (p.noAto ? ' (no ato)' : ''), v: fmt(p.v) })), temParcelas: parcelas.length > 0,
+      taxaTxt: taxaV ? 'Taxa da forma de pagamento: ' + String(f.taxa).replace('.', ',') + '% ≈ ' + fmt(taxaV) + ' (custo da empresa, não muda o total do cliente)' : '',
+      entrega: st.entrega, setEntrega: (e) => this.setState({ entrega: e.target.value }), obs: st.obs, setObs: (e) => this.setState({ obs: e.target.value }),
+      validade: st.validade, setValidade: (e) => this.setState({ validade: e.target.value }),
+      vendedor: st.vendedor, setVendedor: (e) => this.setState({ vendedor: e.target.value }),
+      erro: st.erro, temErro: !!st.erro,
+      botao: orc ? 'Salvar orçamento' : 'Gerar pedido de venda',
       editando: !st.salvo, salvo: st.salvo,
-      okTitulo: orc ? 'Orçamento salvo' : 'Venda gerada',
-      okNumero: st.ultimo || (orc ? 'Orçamento' : 'Pedido'),
-      okTexto: orc ? 'PDF com a sua logo pronto para enviar. Quando o cliente aprovar, o orçamento vira venda com um clique, sem redigitar nada.' : 'Estoque baixado, contas a receber criadas conforme o pagamento e nota fiscal pronta para emitir. A contabilidade recebe tudo automaticamente.',
-      salvar: () => {
-        if (!itens.length) return;
-        if (!orc && itens.some((i) => i.falta)) { this.setState({ vErro: 'Falta estoque para: ' + itens.filter((i) => i.falta).map((i) => i.nome).join(', ') + '. Ajuste a quantidade, lance a entrada no Estoque ou salve como orçamento.' }); return; }
-        const chave = 'vendas_' + this.empresa().id;
-        const ant = this.db(chave, []);
-        const n = orc ? 'Orçamento nº ' + String(219 + ant.filter((x) => x.tipo === 'orc').length).padStart(4, '0') : 'Pedido nº ' + (1044 + ant.filter((x) => x.tipo !== 'orc').length);
-        const reg = { tipo: st.tipo, num: n, cliente: st.cliente, itens: itens.map((i) => i.qtd + 'x ' + i.nome).join(', '), itensDet: itens.map((i) => ({ id: i.id, nome: i.nome, qtd: i.qtd, preco: cat.find((c) => c.id === i.id).preco })), desconto: st.desc, pag: pagOpts.find((p) => p[0] === st.pag)[1], total: fmt(total), data: new Date().toLocaleDateString('pt-BR') };
-        this.dbSet(chave, [reg].concat(ant));
-        if (!orc) {
-          const dt = new Date().toLocaleDateString('pt-BR');
-          const mv = itens.filter((i) => i.ctrl).map((i, k) => ({ id: 'v' + Date.now() + '_' + k, data: dt, prod: i.id, q: -i.qtd, tipo: 'Saída', motivo: 'Venda', doc: n, venda: n }));
-          if (mv.length) this.addMovs(mv);
-        }
-        this.setState({ salvo: true, ultimo: n, vErro: '' });
-      },
-      salvos: this.db('vendas_' + this.empresa().id, []),
-      semSalvos: this.db('vendas_' + this.empresa().id, []).length === 0,
-      novo: () => this.setState({ salvo: false, itens: [] }),
-      pickCliente: (e) => { const v = e.target.value; if (v === '__novo') this.setState({ novoCli: true, ncErro: '' }); else this.setState({ cliente: v, novoCli: false }); },
+      okTitulo: orc ? 'Orçamento salvo' : 'Pedido de venda gerado',
+      okNumero: st.ultimo || '', okTotal: st.ultimoTotal || '',
+      okTexto: orc ? 'Quando o cliente aprovar, abra um novo pedido de venda com os mesmos itens.' : 'Estoque baixado e contas a receber criadas conforme as parcelas. A nota fiscal fica pronta para emitir em Notas fiscais › Emitir.',
+      salvar,
+      salvos: this.db('vendas_' + eid, []),
+      semSalvos: this.db('vendas_' + eid, []).length === 0,
+      novo: () => this.setState({ salvo: false, itens: [], cliente: '', forma: '', parc: null, desc: '0', frete: '0', obs: '', busca: '', sel: null }),
+      pickCliente: (e) => { const v = e.target.value; if (v === '__novo') this.setState({ novoCli: true, ncErro: '' }); else this.setState({ cliente: v, novoCli: false, erro: '' }); },
       cancelarCli: () => this.setState({ novoCli: false, nc: { nome: '', doc: '', cidade: '', fone: '' }, ncErro: '' }),
       salvarCli: () => {
         const nc = this.state.nc;
         if (!nc.nome) { this.setState({ ncErro: 'Informe o nome do cliente.' }); return; }
-        const chave = 'clientes_' + this.empresa().id;
-        this.dbSet(chave, clientesLista.concat([{ nome: nc.nome, doc: nc.doc ? (nc.doc.replace(/\D/g, '').length > 11 ? 'CNPJ ' : 'CPF ') + nc.doc : 'Sem documento', cidade: nc.cidade, fone: nc.fone }]));
+        this.dbSet('clientes_' + eid, clientesLista.concat([{ nome: nc.nome, doc: nc.doc ? (nc.doc.replace(/\D/g, '').length > 11 ? 'CNPJ ' : 'CPF ') + nc.doc : 'Sem documento', cidade: nc.cidade, fone: nc.fone }]));
         this.setState({ cliente: nc.nome, novoCli: false, nc: { nome: '', doc: '', cidade: '', fone: '' }, ncErro: '' });
       },
       clientes: clientesLista.map((c) => ({ nome: c.nome, label: c.nome + ' · ' + c.doc })),

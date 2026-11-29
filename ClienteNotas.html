@@ -39,7 +39,7 @@ h1{letter-spacing:-.02em}
     <div style="font-size:11px;color:#7F97A6;padding:14px 12px 6px;letter-spacing:.08em;font-weight:600">MARCENARIA IPÊ LTDA</div>
     <a href="ClienteInicio.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><span>Início</span></a>
     <div style="font-size:11px;color:#7F97A6;padding:14px 12px 6px;letter-spacing:.08em;font-weight:600">VENDAS</div>
-    <a href="ClienteNovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Novo orçamento ou venda</span></a>
+    <a href="ClienteNovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Orçamento / pedido de venda</span></a>
     <a href="ClientePDV.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h4"/></svg><span>PDV / caixa</span></a>
     <a class="on" href="ClienteNotas.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Notas fiscais</span></a>
     <a href="ClienteVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Passo a passo da venda</span></a>
@@ -164,7 +164,7 @@ h1{letter-spacing:-.02em}
       <template data-if="temErro"><div role="alert" style="background:#FDECEA;border:1px solid #F5C2BD;color:#9B1C1C;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600">{{erro}}</div></template>
       <section style="background:#fff;border:1px solid #E4E9EE;border-radius:14px;box-shadow:0 1px 2px rgba(16,35,50,.05),0 6px 20px rgba(16,35,50,.05);padding:20px;display:flex;flex-direction:column;gap:14px">
         <h2 style="margin:0;font-size:17px">Vendas aguardando nota</h2>
-        <template data-if="semPendentes"><p style="margin:0;font-size:14px;color:#5A6B78">Nenhuma venda aguardando nota. Gere uma venda em "Novo orçamento ou venda" e ela aparece aqui.</p></template>
+        <template data-if="semPendentes"><p style="margin:0;font-size:14px;color:#5A6B78">Nenhuma venda aguardando nota. Gere uma venda em "Orçamento / pedido de venda" e ela aparece aqui.</p></template>
         <template data-for="pendentes" data-as="p">
           <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border:1px solid #E4E9EE;border-radius:10px;padding:14px">
             <div style="min-width:0;flex:1 1 300px"><div style="font-weight:700">{{p.num}} · {{p.cliente}} · {{p.total}}</div><div style="font-size:13px;color:#5A6B78">{{p.data}} · {{p.itens}}</div></div>
@@ -383,6 +383,30 @@ class Component extends DCLogic {
     return fetch('http://127.0.0.1:8787' + caminho, op).then((r) => r.json()).finally(() => { if (t) clearTimeout(t); });
   }
   emissorStatus() { return this.emissorReq('/status', null, 2500).then((r) => Object.assign({ online: true }, r)).catch(() => ({ online: false, empresas: [] })); }
+  tiposPag() { return [['01', 'Dinheiro'], ['17', 'Pix'], ['03', 'Cartão de crédito'], ['04', 'Cartão de débito'], ['15', 'Boleto bancário'], ['05', 'Crédito na loja (crediário)'], ['02', 'Cheque'], ['16', 'Depósito bancário'], ['18', 'Transferência bancária'], ['10', 'Vale-alimentação'], ['99', 'Outros']]; }
+  formasSeed() { return [
+    { id: 'pix', nome: 'Pix', tPag: '17', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'din', nome: 'Dinheiro', tPag: '01', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'deb', nome: 'Cartão de débito', tPag: '04', parcelas: 1, intervalo: 1, entrada: 0, taxa: 1.5, ativa: true },
+    { id: 'cred', nome: 'Cartão de crédito em até 6x', tPag: '03', parcelas: 6, intervalo: 30, entrada: 0, taxa: 3.5, ativa: true },
+    { id: 'bol', nome: 'Boleto 30/60/90', tPag: '15', parcelas: 3, intervalo: 30, entrada: 0, taxa: 0, ativa: true },
+    { id: 'ent', nome: 'Entrada de 50% + 30 dias', tPag: '05', parcelas: 2, intervalo: 30, entrada: 50, taxa: 0, ativa: true }
+  ]; }
+  formasPag() { return this.db('formaspag_' + this.empresaId(), this.formasSeed()); }
+  condicaoTxt(f) { if (!f) return ''; if ((f.parcelas || 1) <= 1) return (f.intervalo || 0) === 0 ? 'À vista' : 'Em ' + f.intervalo + ' dia(s)'; return (f.entrada ? f.entrada + '% de entrada + ' : '') + f.parcelas + (f.entrada ? ' parcelas' : 'x') + ' a cada ' + f.intervalo + ' dias'; }
+  gerarParcelas(total, f, dataBase) {
+    const r2 = (n) => Math.round(n * 100) / 100; const n = Math.max(1, parseInt(f.parcelas, 10) || 1); const iv = Math.max(0, parseInt(f.intervalo, 10) || 0);
+    const base = dataBase || new Date(); const out = []; let resto = total;
+    const ent = f.entrada && n > 1 ? r2(total * f.entrada / 100) : 0;
+    for (let i = 0; i < n; i++) {
+      let v;
+      if (ent && i === 0) v = ent; else if (i === n - 1) v = r2(resto); else v = r2((total - ent) / (ent ? n - 1 : n));
+      resto = r2(resto - v);
+      const d = new Date(base); d.setDate(d.getDate() + (ent ? (i === 0 ? 0 : iv * i) : (n === 1 ? iv : iv * (i + 1))));
+      out.push({ n: i + 1, de: n, venc: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(), v, noAto: (ent && i === 0) || (n === 1 && iv === 0) });
+    }
+    return out;
+  }
   empresaId() { if (true) return 'ipe'; if (this.state.__emp) return this.state.__emp; try { return localStorage.getItem('vincula_empresa') || 'ipe'; } catch (e) { return 'ipe'; } }
   empresa() { const id = this.empresaId(); return this.lista().find((x) => x.id === id) || this.lista()[0]; }
   selecionar(id) { try { localStorage.setItem('vincula_empresa', id); } catch (e) {} }
@@ -413,7 +437,7 @@ class Component extends DCLogic {
     const itens = d.itens.map((i) => { const p = prods.find((x) => x.id === i.id) || {}; return { id: p.cod || i.id, nome: i.nome, ncm: p.ncm || '', unid: p.unid || 'UN', qtd: i.qtd, preco: Math.round(i.preco * (1 - (Number(d.desconto) || 0) / 100) * 100) / 100 }; });
     this.setState({ enviando: true, msg: 'Enviando a NF-e para a SEFAZ (homologação)…' });
     let r;
-    try { r = await this.emissorReq('/nfe/emitir', { cnpj: cert.cnpj, destinatario: d.dest, itens }); }
+    try { r = await this.emissorReq('/nfe/emitir', { cnpj: cert.cnpj, destinatario: d.dest, itens, tPag: d.tPag || '', xPag: d.pag || '' }); }
     catch (e) { r = { ok: false, erro: 'Sem resposta do Vincula Emissor (verifique se a janela dele está aberta).' }; }
     this.setState({ enviando: false });
     if (!r.ok) { this.setState({ erro: '', msg: 'Não enviada: ' + r.erro }); return null; }
@@ -538,7 +562,7 @@ class Component extends DCLogic {
       const temNFSe = autorizadas.some((x) => x.origem === v.num && x.modelo === 'NFS-e');
       const cli = acharPessoa(v.cliente) || { nome: v.cliente, doc: '', cidade: '' };
       const emitir = (modelo, lista) => async () => {
-        const dados = { modelo, origem: v.num, dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: lista, desconto: v.desconto || 0 };
+        const dados = { modelo, origem: v.num, dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: lista, desconto: v.desconto || 0, tPag: v.tPag || '', pag: v.pag || '' };
         const nota = modelo === 'NF-e' ? await this.emitirNFeReal(dados) : this.registrarNota(dados);
         if (!nota) return;
         this.setState({ aba: 'lista', sel: nota.id, filtro: 'Todas', msg: (nota.status === 'Autorizada' ? modelo + ' nº ' + nota.numero + ' autorizada' : modelo + ' rejeitada: ' + nota.motivo) + (nota.real ? ' · retorno real da SEFAZ (homologação).' : ' · simulada (Vincula Emissor fechado).') });

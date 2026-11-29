@@ -49,7 +49,7 @@ h1{letter-spacing:-.02em}
     <a href="Exportacao.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 15v6h14v-6"/></svg><span>Exportação contábil</span></a>
     <div style="font-size:11px;color:#7F97A6;padding:14px 12px 6px;letter-spacing:.08em;font-weight:600">MOVIMENTO DA EMPRESA</div>
     <a href="Venda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2 12h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg><span>Vendas e notas fiscais</span></a>
-    <a href="NovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Novo orçamento ou venda</span></a>
+    <a href="NovaVenda.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Orçamento / pedido de venda</span></a>
     <a href="PDV.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 9h4"/></svg><span>PDV / caixa</span></a>
     <a href="Notas.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg><span>Notas fiscais</span></a>
     <a class="on" href="Cadastros.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Cadastros</span></a>
@@ -80,7 +80,7 @@ h1{letter-spacing:-.02em}
     <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
       <div>
         <h1 style="margin:0;font-size:26px">Cadastros</h1>
-        <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Produtos, serviços, clientes e fornecedores usados nas vendas, no estoque e nas notas fiscais.</p>
+        <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Produtos, serviços, clientes, fornecedores e formas de pagamento usados nas vendas, no PDV, no estoque e nas notas fiscais.</p>
       </div>
       <button onClick="{{novo}}" style="background:#0B2239;color:#fff;border:1px solid #0B2239;border-radius:8px;padding:12px 16px;font-weight:600;font-size:14px;min-height:44px">{{novoLabel}}</button>
     </div>
@@ -110,6 +110,7 @@ h1{letter-spacing:-.02em}
           </template>
         </div>
         <template data-if="dicaProd"><p style="margin:0;font-size:13px;color:#5A6B78">O NCM define a tributação do produto na nota. Na dúvida, confirme com a contabilidade. Produtos sob medida podem ficar sem controle de estoque.</p></template>
+        <template data-if="dicaPag"><p style="margin:0;font-size:13px;color:#5A6B78">Exemplos: à vista = 1 parcela e 0 dias; boleto 30/60/90 = 3 parcelas a cada 30 dias; 50% de entrada + 30 dias = 2 parcelas, 30 dias e entrada de 50%. O tipo é o código que vai na nota fiscal.</p></template>
         <template data-if="dicaServ"><p style="margin:0;font-size:13px;color:#5A6B78">O código da LC 116 identifica o serviço na NFS-e (padrão nacional). Na dúvida, confirme com a contabilidade.</p></template>
         <template data-if="temErro"><div role="alert" style="font-size:13px;color:#B42318;font-weight:700">{{erro}}</div></template>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -169,6 +170,24 @@ h1{letter-spacing:-.02em}
               <template data-for="linhasPessoa" data-as="x">
                 <tr>
                   <td style="font-weight:600">{{x.nome}}</td><td style="white-space:nowrap">{{x.doc}}</td><td>{{x.cidade}}</td><td style="white-space:nowrap">{{x.fone}}</td><td>{{x.email}}</td>
+                  <td><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">
+                    <template data-if="x.confirmar"><span style="font-size:13px;font-weight:600;align-self:center">Excluir?</span><button onClick="{{x.excluirOk}}" style="{{btnPerigo}}">Sim, excluir</button><button onClick="{{x.excluirNao}}" style="{{btnNao}}">Não</button></template>
+                    <button onClick="{{x.editar}}" style="{{btnEditar}}">Editar</button><button onClick="{{x.pedirExcluir}}" style="{{btnExcluir}}">Excluir</button>
+                  </div></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </template>
+      <template data-if="ehPag">
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:820px">
+            <thead><tr><th>Forma de pagamento</th><th>Tipo na nota</th><th>Condição</th><th>Taxa</th><th>Situação</th><th></th></tr></thead>
+            <tbody>
+              <template data-for="linhasPag" data-as="x">
+                <tr>
+                  <td style="font-weight:600">{{x.nome}}</td><td>{{x.tipo}}</td><td>{{x.cond}}</td><td>{{x.taxa}}</td><td style="{{x.sitStyle}}">{{x.sit}}</td>
                   <td><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">
                     <template data-if="x.confirmar"><span style="font-size:13px;font-weight:600;align-self:center">Excluir?</span><button onClick="{{x.excluirOk}}" style="{{btnPerigo}}">Sim, excluir</button><button onClick="{{x.excluirNao}}" style="{{btnNao}}">Não</button></template>
                     <button onClick="{{x.editar}}" style="{{btnEditar}}">Editar</button><button onClick="{{x.pedirExcluir}}" style="{{btnExcluir}}">Excluir</button>
@@ -338,6 +357,30 @@ class Component extends DCLogic {
     return fetch('http://127.0.0.1:8787' + caminho, op).then((r) => r.json()).finally(() => { if (t) clearTimeout(t); });
   }
   emissorStatus() { return this.emissorReq('/status', null, 2500).then((r) => Object.assign({ online: true }, r)).catch(() => ({ online: false, empresas: [] })); }
+  tiposPag() { return [['01', 'Dinheiro'], ['17', 'Pix'], ['03', 'Cartão de crédito'], ['04', 'Cartão de débito'], ['15', 'Boleto bancário'], ['05', 'Crédito na loja (crediário)'], ['02', 'Cheque'], ['16', 'Depósito bancário'], ['18', 'Transferência bancária'], ['10', 'Vale-alimentação'], ['99', 'Outros']]; }
+  formasSeed() { return [
+    { id: 'pix', nome: 'Pix', tPag: '17', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'din', nome: 'Dinheiro', tPag: '01', parcelas: 1, intervalo: 0, entrada: 0, taxa: 0, ativa: true },
+    { id: 'deb', nome: 'Cartão de débito', tPag: '04', parcelas: 1, intervalo: 1, entrada: 0, taxa: 1.5, ativa: true },
+    { id: 'cred', nome: 'Cartão de crédito em até 6x', tPag: '03', parcelas: 6, intervalo: 30, entrada: 0, taxa: 3.5, ativa: true },
+    { id: 'bol', nome: 'Boleto 30/60/90', tPag: '15', parcelas: 3, intervalo: 30, entrada: 0, taxa: 0, ativa: true },
+    { id: 'ent', nome: 'Entrada de 50% + 30 dias', tPag: '05', parcelas: 2, intervalo: 30, entrada: 50, taxa: 0, ativa: true }
+  ]; }
+  formasPag() { return this.db('formaspag_' + this.empresaId(), this.formasSeed()); }
+  condicaoTxt(f) { if (!f) return ''; if ((f.parcelas || 1) <= 1) return (f.intervalo || 0) === 0 ? 'À vista' : 'Em ' + f.intervalo + ' dia(s)'; return (f.entrada ? f.entrada + '% de entrada + ' : '') + f.parcelas + (f.entrada ? ' parcelas' : 'x') + ' a cada ' + f.intervalo + ' dias'; }
+  gerarParcelas(total, f, dataBase) {
+    const r2 = (n) => Math.round(n * 100) / 100; const n = Math.max(1, parseInt(f.parcelas, 10) || 1); const iv = Math.max(0, parseInt(f.intervalo, 10) || 0);
+    const base = dataBase || new Date(); const out = []; let resto = total;
+    const ent = f.entrada && n > 1 ? r2(total * f.entrada / 100) : 0;
+    for (let i = 0; i < n; i++) {
+      let v;
+      if (ent && i === 0) v = ent; else if (i === n - 1) v = r2(resto); else v = r2((total - ent) / (ent ? n - 1 : n));
+      resto = r2(resto - v);
+      const d = new Date(base); d.setDate(d.getDate() + (ent ? (i === 0 ? 0 : iv * i) : (n === 1 ? iv : iv * (i + 1))));
+      out.push({ n: i + 1, de: n, venc: String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear(), v, noAto: (ent && i === 0) || (n === 1 && iv === 0) });
+    }
+    return out;
+  }
   empresaId() { if (false) return 'ipe'; if (this.state.__emp) return this.state.__emp; try { return localStorage.getItem('vincula_empresa') || 'ipe'; } catch (e) { return 'ipe'; } }
   empresa() { const id = this.empresaId(); return this.lista().find((x) => x.id === id) || this.lista()[0]; }
   selecionar(id) { try { localStorage.setItem('vincula_empresa', id); } catch (e) {} }
@@ -352,7 +395,7 @@ class Component extends DCLogic {
   constructor(p) {
     super(p);
     let aba = 'prod';
-    try { const h = (location.hash || '').replace('#', ''); if (['prod', 'serv', 'cli', 'forn'].indexOf(h) >= 0) aba = h; } catch (x) {}
+    try { const h = (location.hash || '').replace('#', ''); if (['prod', 'serv', 'cli', 'forn', 'pag'].indexOf(h) >= 0) aba = h; } catch (x) {}
     this.state = { aba, busca: '', form: null, erro: '', msg: '', excluir: null };
   }
   _rv() {
@@ -367,13 +410,16 @@ class Component extends DCLogic {
       prod: { titulo: 'Produtos', novo: '+ Novo produto', vazio: 'Nenhum produto encontrado.' },
       serv: { titulo: 'Serviços', novo: '+ Novo serviço', vazio: 'Nenhum serviço encontrado.' },
       cli: { titulo: 'Clientes', novo: '+ Novo cliente', vazio: 'Nenhum cliente encontrado.' },
-      forn: { titulo: 'Fornecedores', novo: '+ Novo fornecedor', vazio: 'Nenhum fornecedor encontrado.' }
+      forn: { titulo: 'Fornecedores', novo: '+ Novo fornecedor', vazio: 'Nenhum fornecedor encontrado.' },
+      pag: { titulo: 'Formas de pagamento', novo: '+ Nova forma de pagamento', vazio: 'Nenhuma forma de pagamento encontrada.' }
     };
     const todos = this.produtos();
     const ms = this.movs();
     const clientes = this.clientes();
     const forns = this.fornecedores();
-    const contagem = { prod: todos.filter((p) => p.tipo === 'Produto').length, serv: todos.filter((p) => p.tipo === 'Serviço').length, cli: clientes.length, forn: forns.length };
+    const formas = this.formasPag();
+    const tipos = this.tiposPag();
+    const contagem = { prod: todos.filter((p) => p.tipo === 'Produto').length, serv: todos.filter((p) => p.tipo === 'Serviço').length, cli: clientes.length, forn: forns.length, pag: formas.length };
     const seg = (on) => 'border:0;border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px;min-height:40px;' + (on ? 'background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)' : 'background:transparent;color:#5A6B78');
     const btn = (forte) => forte ? 'background:#0B2239;color:#fff;border:1px solid #0B2239;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px' : 'background:#fff;color:#14212B;border:1px solid #CBD4DB;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px';
     const btnPerigo = 'background:#B42318;color:#fff;border:1px solid #B42318;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px';
@@ -397,6 +443,13 @@ class Component extends DCLogic {
         { k: 'cidade', label: 'Cidade/UF', ph: 'Ex.: Pompéu/MG' }, { k: 'fone', label: 'Telefone / WhatsApp', ph: '(37) 99999-0000' }, { k: 'email', label: 'E-mail', ph: 'nome@email.com' }
       ]
     };
+    CAMPOS.pag = [
+      { k: 'nome', label: 'Nome da forma de pagamento *', ph: 'Ex.: Cartão em até 10x, Boleto 28 dias', larga: true },
+      { k: 'tPag', label: 'Tipo (para a nota fiscal)', opts: tipos.map((t) => t[0] + ' · ' + t[1]) },
+      { k: 'parcelas', label: 'Número de parcelas', ph: '1' }, { k: 'intervalo', label: 'Dias entre parcelas (0 = à vista)', ph: '0' },
+      { k: 'entrada', label: 'Entrada (%)', ph: '0', dec: true }, { k: 'taxa', label: 'Taxa da operadora (%)', ph: '0', dec: true },
+      { k: 'ativa', label: 'Disponível nas vendas e no PDV', check: true }
+    ];
     CAMPOS.forn = CAMPOS.cli.map((c) => c.k === 'nome' ? Object.assign({}, c, { ph: 'Ex.: Madeireira Sul Ltda' }) : c);
 
     // ---------- listas ----------
@@ -430,6 +483,15 @@ class Component extends DCLogic {
       excluirNao: () => this.setState({ excluir: null })
     }));
 
+    const linhasPag = formas.map((f, i) => ({ f, i })).filter(({ f }) => bate(f.nome)).map(({ f, i }) => ({
+      nome: f.nome, tipo: (tipos.find((t) => t[0] === f.tPag) || ['', '—'])[1], cond: this.condicaoTxt(f), taxa: f.taxa ? String(f.taxa).replace('.', ',') + '%' : '—',
+      sit: f.ativa === false ? 'Inativa' : 'Ativa', sitStyle: f.ativa === false ? 'color:#5A6B78' : 'color:#0A5F52;font-weight:700',
+      editar: () => this.setState({ form: { modo: 'edit', idx: i, d: Object.assign({}, f, { tPag: (tipos.find((t) => t[0] === f.tPag) || tipos[0]).join(' · '), parcelas: String(f.parcelas || 1), intervalo: String(f.intervalo || 0), entrada: String(f.entrada || 0).replace('.', ','), taxa: String(f.taxa || 0).replace('.', ','), ativa: f.ativa !== false }) }, erro: '', msg: '', excluir: null }),
+      pedirExcluir: () => this.setState({ excluir: 'f' + i, msg: '' }), confirmar: st.excluir === 'f' + i,
+      excluirOk: () => { const l = this.formasPag().slice(); const nome = l[i].nome; l.splice(i, 1); this.dbSet('formaspag_' + eid, l); this.setState({ excluir: null, msg: 'Excluída: ' + nome + '.' }); },
+      excluirNao: () => this.setState({ excluir: null })
+    }));
+
     // ---------- formulário ----------
     const f = st.form;
     const setCampo = (k, v) => this.setState({ form: Object.assign({}, this.state.form, { d: Object.assign({}, this.state.form.d, { [k]: v }) }), erro: '' });
@@ -443,7 +505,19 @@ class Component extends DCLogic {
       const d = Object.assign({}, f.d);
       const aba = st.aba;
       if (!String(d.nome || '').trim()) return this.setState({ erro: 'Preencha a descrição / nome.' });
-      if (aba === 'prod' || aba === 'serv') {
+      if (aba === 'pag') {
+        const parc = parseInt(d.parcelas, 10) || 1, iv = parseInt(d.intervalo, 10) || 0;
+        const ent = parseFloat(String(d.entrada || '0').replace(',', '.')) || 0, tx = parseFloat(String(d.taxa || '0').replace(',', '.')) || 0;
+        if (parc < 1 || parc > 48) return this.setState({ erro: 'Parcelas: de 1 a 48.' });
+        if (parc > 1 && iv < 1) return this.setState({ erro: 'Com mais de uma parcela, informe os dias entre as parcelas.' });
+        if (ent < 0 || ent >= 100) return this.setState({ erro: 'A entrada deve ficar entre 0% e 99%.' });
+        if (ent > 0 && parc < 2) return this.setState({ erro: 'Com entrada, use pelo menos 2 parcelas (entrada + restante).' });
+        const reg = { id: f.modo === 'edit' ? (this.formasPag()[f.idx].id) : 'fp' + Date.now(), nome: d.nome.trim(), tPag: String(d.tPag || '99').slice(0, 2), parcelas: parc, intervalo: iv, entrada: ent, taxa: tx, ativa: d.ativa !== false };
+        const l = this.formasPag().slice();
+        if (l.some((x, j) => x.nome.toLowerCase() === reg.nome.toLowerCase() && !(f.modo === 'edit' && j === f.idx))) return this.setState({ erro: 'Já existe uma forma com esse nome.' });
+        if (f.modo === 'edit') l[f.idx] = reg; else l.push(reg);
+        this.dbSet('formaspag_' + eid, l);
+      } else       if (aba === 'prod' || aba === 'serv') {
         const preco = lerValor(d.preco);
         if (preco <= 0) return this.setState({ erro: 'Informe o preço de venda.' });
         if (aba === 'prod') {
@@ -475,21 +549,21 @@ class Component extends DCLogic {
       }
       this.setState({ form: null, erro: '', msg: (f.modo === 'edit' ? 'Alterações salvas: ' : 'Cadastrado: ') + d.nome.trim() + '.' });
     };
-    const novoVazio = { prod: { unid: 'UN', ctrl: true, ini: '0', min: '0' }, serv: {}, cli: {}, forn: {} };
-    const ehProd = st.aba === 'prod', ehServ = st.aba === 'serv', ehPessoa = st.aba === 'cli' || st.aba === 'forn';
+    const novoVazio = { prod: { unid: 'UN', ctrl: true, ini: '0', min: '0' }, serv: {}, cli: {}, forn: {}, pag: { tPag: tipos[1].join(' · '), parcelas: '1', intervalo: '0', entrada: '0', taxa: '0', ativa: true } };
+    const ehProd = st.aba === 'prod', ehServ = st.aba === 'serv', ehPessoa = st.aba === 'cli' || st.aba === 'forn', ehPag = st.aba === 'pag';
     return {
       abas: Object.keys(ABAS).map((k) => ({ label: ABAS[k].titulo + ' (' + contagem[k] + ')', style: seg(st.aba === k), pick: () => { try { history.replaceState(null, '', '#' + k); } catch (x) {} this.setState({ aba: k, form: null, busca: '', erro: '', excluir: null, msg: '' }); } })),
       titulo: ABAS[st.aba].titulo, novoLabel: ABAS[st.aba].novo,
       busca: st.busca, setBusca: (e) => this.setState({ busca: e.target.value }),
-      ehProd, ehServ, ehPessoa,
-      linhasProd, linhasPessoa,
-      vazio: (ehPessoa ? linhasPessoa.length : linhasProd.length) === 0, vazioTxt: ABAS[st.aba].vazio,
+      ehProd, ehServ, ehPessoa, ehPag,
+      linhasProd, linhasPessoa, linhasPag,
+      vazio: (ehPag ? linhasPag.length : ehPessoa ? linhasPessoa.length : linhasProd.length) === 0, vazioTxt: ABAS[st.aba].vazio,
       btnEditar: btn(false), btnExcluir: btn(false), btnPerigo, btnNao: btn(false),
       novo: () => this.setState({ form: { modo: 'novo', d: Object.assign({}, novoVazio[st.aba]) }, erro: '', msg: '', excluir: null }),
       formAberto: !!f, formTitulo: f ? (f.modo === 'edit' ? 'Editar: ' + (f.d.nome || '') : ABAS[st.aba].novo.replace('+ ', '')) : '',
       campos, salvar, cancelar: () => this.setState({ form: null, erro: '' }),
       erro: st.erro, temErro: !!st.erro, msg: st.msg, temMsg: !!st.msg, fecharMsg: () => this.setState({ msg: '' }),
-      dicaProd: ehProd, dicaServ: ehServ
+      dicaProd: ehProd, dicaServ: ehServ, dicaPag: ehPag
     };
   }
 }
