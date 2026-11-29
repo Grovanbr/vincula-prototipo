@@ -77,6 +77,343 @@ h1{letter-spacing:-.02em}
         <button onClick="{{fecharMsg}}" style="background:transparent;border:0;color:#0A5F52;font-weight:700;font-size:13px;min-height:32px">Fechar</button>
       </div>
     </template>
+    <template data-if="pessoaAberta">
+      <section style="background:#fff;border:2px solid #0E7C6B;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:5;padding-bottom:8px;border-bottom:1px solid #EEF1F4">
+          <div><h2 style="margin:0;font-size:20px">{{pf.titulo}}</h2><div style="font-size:12px;color:#5A6B78;margin-top:2px">{{pf.alterado}}</div></div>
+          <div style="display:flex;gap:10px"><button onClick="{{cancelar}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:10px 22px;font-weight:700;font-size:14px;min-height:42px">Cancelar</button><button onClick="{{salvar}}" style="background:#0E7C6B;color:#fff;border:1px solid #0E7C6B;border-radius:8px;padding:10px 26px;font-weight:700;font-size:14px;min-height:42px">Salvar</button></div>
+        </div>
+        <template data-if="temErro"><div role="alert" style="background:#FDECEA;border:1px solid #F5C2BD;color:#9B1C1C;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700">{{erro}}</div></template>
+        <template data-if="pf.temAviso"><div style="background:#E6F4F1;border:1px solid #BFE1D9;color:#0A5F52;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600">{{pf.aviso}}</div></template>
+        <template data-if="pf.temBuscando"><div style="font-size:13px;color:#5A6B78;font-weight:600">{{pf.buscando}}</div></template>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Dados cadastrais</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            <label>Nome *<input value="{{pf.nome.v}}" onChange="{{pf.nome.set}}" placeholder="Nome ou razão social"></label>
+            <label>Fantasia<input value="{{pf.fantasia.v}}" onChange="{{pf.fantasia.set}}"></label>
+            <label>Código<input value="{{pf.codigo.v}}" onChange="{{pf.codigo.set}}" placeholder="Opcional"></label>
+            <label>Tipo da pessoa<select value="{{pf.tipoPessoa.v}}" onChange="{{pf.tipoPessoa.set}}"><option value="J">Pessoa Jurídica</option><option value="F">Pessoa Física</option><option value="E">Estrangeiro</option></select></label>
+            <label>{{pf.docLabel}}<span style="display:flex;gap:6px"><input value="{{pf.docN.v}}" onChange="{{pf.docN.set}}" inputmode="numeric" placeholder="Só números" style="flex:1;min-width:0"><template data-if="pf.ehPJ"><button onClick="{{pf.buscarCnpj}}" title="Buscar dados na Receita" style="flex:none;background:#F3F6F9;border:1px solid #CBD4DB;border-radius:8px;padding:0 10px;font-weight:700;font-size:12px;min-height:42px">Buscar na Receita</button></template></span></label>
+            <label>Código de regime tributário<select value="{{pf.crtCli.v}}" onChange="{{pf.crtCli.set}}"><option value="0">Não definido</option><option value="1">Simples Nacional</option><option value="2">Simples Nacional - excesso de sublimite</option><option value="3">Regime normal</option><option value="4">MEI</option></select></label>
+            <label>Cliente desde<input type="date" value="{{pf.desde.v}}" onChange="{{pf.desde.set}}"></label>
+            <label>Contribuinte<select value="{{pf.contribuinte.v}}" onChange="{{pf.contribuinte.set}}"><option value="1">1 - Contribuinte do ICMS</option><option value="2">2 - Contribuinte isento de inscrição</option><option value="9">9 - Não contribuinte</option></select></label>
+            <label>Inscrição estadual<input value="{{pf.ie.v}}" onChange="{{pf.ie.set}}" inputmode="numeric"></label>
+            <label style="flex-direction:row;align-items:center;gap:8px;align-self:end;min-height:42px"><template data-if="pf.ieMarcado"><input type="checkbox" checked onChange="{{pf.ieIsento.set}}" style="width:20px;height:20px;min-height:0"></template><template data-if="pf.ieDesmarcado"><input type="checkbox" onChange="{{pf.ieIsento.set}}" style="width:20px;height:20px;min-height:0"></template>IE isento</label>
+            <label>Inscrição municipal<input value="{{pf.im.v}}" onChange="{{pf.im.set}}"></label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Endereço</h3>
+          <div style="border-bottom:1px solid #E4E9EE"><template data-for="pf.abasEnd" data-as="a"><button onClick="{{a.pick}}" style="{{a.style}}">{{a.label}}</button></template></div>
+          <template data-if="pf.endGeral">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+              <label>CEP<span style="display:flex;gap:6px"><input value="{{pf.g.cep.v}}" onChange="{{pf.g.cep.set}}" inputmode="numeric" placeholder="00000-000" style="flex:1;min-width:0"><button onClick="{{pf.g.buscar}}" style="flex:none;background:#F3F6F9;border:1px solid #CBD4DB;border-radius:8px;padding:0 10px;font-weight:700;font-size:12px;min-height:42px">Buscar</button></span></label>
+              <label>UF<select value="{{pf.g.uf.v}}" onChange="{{pf.g.uf.set}}"><option value="">—</option><template data-for="pf.ufs" data-as="u"><option>{{u}}</option></template></select></label>
+              <label>Cidade<input value="{{pf.g.cidade.v}}" onChange="{{pf.g.cidade.set}}"></label>
+              <label>Bairro<input value="{{pf.g.bairro.v}}" onChange="{{pf.g.bairro.set}}"></label>
+              <label style="grid-column:span 2;min-width:0">Endereço<input value="{{pf.g.endereco.v}}" onChange="{{pf.g.endereco.set}}" placeholder="Rua, avenida…"></label>
+              <label>Número<input value="{{pf.g.numero.v}}" onChange="{{pf.g.numero.set}}"></label>
+              <label>Complemento<input value="{{pf.g.complemento.v}}" onChange="{{pf.g.complemento.set}}"></label>
+            </div>
+          </template>
+          <template data-if="pf.endCob">
+            <label style="flex-direction:row;align-items:center;gap:8px"><template data-if="pf.cobIgual"><input type="checkbox" checked onChange="{{pf.setCobIgual}}" style="width:20px;height:20px;min-height:0"></template><template data-if="pf.cobDiferente"><input type="checkbox" onChange="{{pf.setCobIgual}}" style="width:20px;height:20px;min-height:0"></template>Endereço de cobrança igual ao endereço geral</label>
+            <template data-if="pf.cobDiferente">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+                <label>CEP<span style="display:flex;gap:6px"><input value="{{pf.c.cep.v}}" onChange="{{pf.c.cep.set}}" inputmode="numeric" placeholder="00000-000" style="flex:1;min-width:0"><button onClick="{{pf.c.buscar}}" style="flex:none;background:#F3F6F9;border:1px solid #CBD4DB;border-radius:8px;padding:0 10px;font-weight:700;font-size:12px;min-height:42px">Buscar</button></span></label>
+                <label>UF<select value="{{pf.c.uf.v}}" onChange="{{pf.c.uf.set}}"><option value="">—</option><template data-for="pf.ufs" data-as="u"><option>{{u}}</option></template></select></label>
+                <label>Cidade<input value="{{pf.c.cidade.v}}" onChange="{{pf.c.cidade.set}}"></label>
+                <label>Bairro<input value="{{pf.c.bairro.v}}" onChange="{{pf.c.bairro.set}}"></label>
+                <label style="grid-column:span 2;min-width:0">Endereço<input value="{{pf.c.endereco.v}}" onChange="{{pf.c.endereco.set}}"></label>
+                <label>Número<input value="{{pf.c.numero.v}}" onChange="{{pf.c.numero.set}}"></label>
+                <label>Complemento<input value="{{pf.c.complemento.v}}" onChange="{{pf.c.complemento.set}}"></label>
+              </div>
+            </template>
+          </template>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Contato</h3>
+          <label style="max-width:760px">Informações do contato<input value="{{pf.infoContato.v}}" onChange="{{pf.infoContato.set}}" placeholder="Ex.: falar com o setor de compras pela manhã"></label>
+          <div style="display:flex;flex-direction:column;gap:8px;max-width:960px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600;font-size:14px">Pessoas de contato</span><button onClick="{{pf.addContato}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px">+ Adicionar pessoa</button></div>
+            <template data-for="pf.contatos" data-as="c">
+              <div style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:end">
+                <label>Nome<input value="{{c.nome.v}}" onChange="{{c.nome.set}}"></label><label>Setor / cargo<input value="{{c.setor.v}}" onChange="{{c.setor.set}}"></label><label>Telefone<input value="{{c.fone.v}}" onChange="{{c.fone.set}}"></label><label>E-mail<input value="{{c.email.v}}" onChange="{{c.email.set}}"></label>
+                <button onClick="{{c.tirar}}" aria-label="Remover pessoa de contato" style="background:none;border:0;color:#B42318;font-weight:700;font-size:18px;min-height:42px">×</button>
+              </div>
+            </template>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            <label>Fone<input value="{{pf.fone.v}}" onChange="{{pf.fone.set}}" inputmode="tel"></label>
+            <label>Fax<input value="{{pf.fax.v}}" onChange="{{pf.fax.set}}" inputmode="tel"></label>
+            <label>Celular<input value="{{pf.celular.v}}" onChange="{{pf.celular.set}}" inputmode="tel"></label>
+            <label>Operadora<select value="{{pf.operadora.v}}" onChange="{{pf.operadora.set}}"><option value="">Operadora</option><option>Vivo</option><option>Claro</option><option>TIM</option><option>Oi</option><option>Algar</option><option>Outra</option></select></label>
+            <label>Órgão público?<select value="{{pf.orgaoPublico.v}}" onChange="{{pf.orgaoPublico.set}}"><option value="N">Não</option><option value="S">Sim</option></select></label>
+            <label>E-mail<input value="{{pf.email.v}}" onChange="{{pf.email.set}}" inputmode="email"></label>
+            <label>E-mail para envio da NF-e<input value="{{pf.emailNfe.v}}" onChange="{{pf.emailNfe.set}}" inputmode="email"></label>
+            <label>Website<input value="{{pf.site.v}}" onChange="{{pf.site.set}}" placeholder="www."></label>
+            <label>Skype<input value="{{pf.skype.v}}" onChange="{{pf.skype.set}}"></label>
+            <label>Próxima visita<input type="date" value="{{pf.proximaVisita.v}}" onChange="{{pf.proximaVisita.set}}"></label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Dados adicionais</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+            <div style="flex:1 1 640px;display:flex;flex-direction:column;gap:12px;min-width:0">
+              <div><div style="font-size:13px;font-weight:600;margin-bottom:6px">Tipo de contato</div><div style="display:flex;flex-wrap:wrap;gap:6px"><template data-for="pf.tipos" data-as="t"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></template></div></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+                <label>Situação<select value="{{pf.situacao.v}}" onChange="{{pf.situacao.set}}"><option>Ativo</option><option>Inativo</option></select></label>
+                <label>Vendedor<select value="{{pf.vendedor.v}}" onChange="{{pf.vendedor.set}}"><option value="">Nenhum</option><option>Carlos (dono)</option><option>Rita</option></select></label>
+                <label>Natureza de operação padrão<select value="{{pf.natPadrao.v}}" onChange="{{pf.natPadrao.set}}"><option value="">Usar a padrão da empresa</option><template data-for="pf.nats" data-as="n"><option>{{n}}</option></template></select></label>
+                <label>Indicador de uso e consumo (NFS-e)<select value="{{pf.indConsumo.v}}" onChange="{{pf.indConsumo.set}}"><option value="0">0 - Não</option><option value="1">1 - Sim (consumidor final)</option></select></label>
+                <label>Inscrição Suframa<input value="{{pf.suframa.v}}" onChange="{{pf.suframa.set}}"></label>
+              </div>
+            </div>
+            <div style="flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+              <span style="font-size:13px;font-weight:600">Foto</span>
+              <span style="position:relative;width:120px;height:120px;border:2px dashed #0E7C6B;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#F7FBFA">
+                <template data-if="pf.temFoto"><img src="{{pf.foto}}" alt="Foto do cadastro" style="width:100%;height:100%;object-fit:cover"></template>
+                <template data-if="pf.semFoto"><span style="font-size:32px;color:#0E7C6B;font-weight:300">+</span></template>
+                <input type="file" accept="image/*" onChange="{{pf.lerFoto}}" aria-label="Escolher foto" style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0">
+              </span>
+              <template data-if="pf.temFoto"><button onClick="{{pf.tirarFoto}}" style="background:none;border:0;color:#B42318;font-weight:600;font-size:12px;padding:0">Remover foto</button></template>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <h3 style="margin:0;font-size:16px">Linhas de produto</h3>
+          <span style="font-size:13px;color:#5A6B78">Marque as linhas de produto que este contato compra ou fornece.</span>
+          <div style="display:flex;flex-wrap:wrap;gap:14px">
+            <template data-for="pf.linhas" data-as="l">
+              <label style="flex-direction:row;align-items:center;gap:8px;font-weight:500"><template data-if="l.marcado"><input type="checkbox" checked onChange="{{l.set}}" style="width:18px;height:18px;min-height:0"></template><template data-if="l.desmarcado"><input type="checkbox" onChange="{{l.set}}" style="width:18px;height:18px;min-height:0"></template>{{l.label}}</label>
+            </template>
+          </div>
+          <div style="display:flex;gap:8px;max-width:420px"><input value="{{pf.novaLinha}}" onChange="{{pf.setNovaLinha}}" placeholder="Nova linha de produto" aria-label="Nova linha de produto" style="flex:1;min-width:0"><button onClick="{{pf.addLinha}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:42px">+ Incluir</button></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Financeiro</h3>
+          <div><div style="font-size:13px;font-weight:600;margin-bottom:6px">Limite de crédito</div><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><template data-for="pf.limites" data-as="t"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></template>
+            <template data-if="pf.limValor"><input value="{{pf.limiteValor.v}}" onChange="{{pf.limiteValor.set}}" inputmode="decimal" placeholder="R$ 0,00" aria-label="Valor do limite de crédito" style="max-width:180px"></template></div></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:1040px">
+            <label>Condição de pagamento<select value="{{pf.condPag.v}}" onChange="{{pf.condPag.set}}"><option value="">Escolher na venda</option><template data-for="pf.condOpts" data-as="o"><option>{{o}}</option></template></select></label>
+            <label>Categoria<select value="{{pf.categoria.v}}" onChange="{{pf.categoria.set}}"><option value="">—</option><template data-for="pf.categorias" data-as="o"><option>{{o}}</option></template></select></label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h3 style="margin:0;font-size:16px">Observações</h3>
+          <textarea value="{{pf.obs.v}}" onChange="{{pf.obs.set}}" rows="4" aria-label="Observações" style="width:100%;box-sizing:border-box;border:1px solid #CBD4DB;border-radius:8px;padding:10px;font:inherit;font-size:15px;resize:vertical">{{pf.obs.v}}</textarea>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+            <h3 style="margin:0;font-size:16px">Anexos</h3>
+            <div style="display:flex;gap:8px">
+              <span style="position:relative;display:inline-flex;align-items:center;background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;min-height:38px;box-sizing:border-box">Anexar arquivo<input type="file" multiple onChange="{{pf.lerAnexos}}" aria-label="Anexar arquivo" style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0"></span>
+              <button onClick="{{pf.excluirAnexos}}" style="background:#fff;border:1px solid #B42318;color:#B42318;border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;min-height:38px">Excluir selecionados</button>
+            </div>
+          </div>
+          <template data-if="pf.semAnexos"><div style="border:1px dashed #CBD4DB;border-radius:10px;padding:26px;text-align:center;color:#0A5F52;font-weight:600">Este cadastro não possui nenhum anexo.<div style="font-size:13px;color:#5A6B78;font-weight:400;margin-top:4px">Use “Anexar arquivo” para incluir contrato, documentos ou fotos.</div></div></template>
+          <template data-if="pf.temAnexos">
+            <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:640px"><thead><tr><th style="width:40px"></th><th>Nome</th><th>Dono</th><th>Tamanho</th><th>Data</th></tr></thead><tbody>
+              <template data-for="pf.anexos" data-as="a"><tr>
+                <td><template data-if="a.sel"><input type="checkbox" checked onChange="{{a.toggle}}" aria-label="Selecionar anexo" style="width:18px;height:18px;min-height:0"></template><template data-if="a.naoSel"><input type="checkbox" onChange="{{a.toggle}}" aria-label="Selecionar anexo" style="width:18px;height:18px;min-height:0"></template></td>
+                <td><template data-if="a.temUrl"><a href="{{a.url}}" download="{{a.nome}}" style="color:#0E7C6B;font-weight:600">{{a.nome}}</a></template><template data-if="a.semUrl"><span style="font-weight:600">{{a.nome}}</span> <span style="font-size:12px;color:#A3470A">(arquivo grande: no protótipo fica só o nome)</span></template></td>
+                <td>{{a.dono}}</td><td>{{a.tam}}</td><td>{{a.data}}</td>
+              </tr></template>
+            </tbody></table></div>
+          </template>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;border-top:1px solid #EEF1F4;padding-top:14px"><button onClick="{{cancelar}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:10px 22px;font-weight:700;font-size:14px;min-height:42px">Cancelar</button><button onClick="{{salvar}}" style="background:#0E7C6B;color:#fff;border:1px solid #0E7C6B;border-radius:8px;padding:10px 26px;font-weight:700;font-size:14px;min-height:42px">Salvar</button></div>
+      </section>
+    </template>
+    <template data-if="prodAberto">
+      <section style="background:#fff;border:2px solid #0E7C6B;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:5;padding-bottom:8px;border-bottom:1px solid #EEF1F4">
+          <div><h2 style="margin:0;font-size:20px">{{pd.titulo}}</h2><div style="font-size:12px;color:#5A6B78;margin-top:2px">{{pd.alterado}}</div></div>
+          <div style="display:flex;gap:10px"><button onClick="{{cancelar}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:10px 22px;font-weight:700;font-size:14px;min-height:42px">Cancelar</button><button onClick="{{salvar}}" style="background:#0E7C6B;color:#fff;border:1px solid #0E7C6B;border-radius:8px;padding:10px 26px;font-weight:700;font-size:14px;min-height:42px">Salvar</button></div>
+        </div>
+        <template data-if="temErro"><div role="alert" style="background:#FDECEA;border:1px solid #F5C2BD;color:#9B1C1C;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700">{{erro}}</div></template>
+
+        <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+            <div style="position:relative;width:150px;height:150px;border:1px dashed #9FB3C0;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#F7FAFB">
+              <template data-if="pd.temCapa"><img src="{{pd.capa}}" alt="Imagem principal" style="width:100%;height:100%;object-fit:contain"></template>
+              <template data-if="pd.semCapa"><span style="font-size:13px;color:#0E7C6B;font-weight:600;text-align:center;padding:8px">+ Imagem</span></template>
+              <input type="file" accept="image/*" multiple onChange="{{pd.lerImagens}}" aria-label="Adicionar imagem" style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0">
+            </div>
+            <span style="font-size:12px;color:#5A6B78">{{pd.nImg}}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+            <label>Nome *<input value="{{pd.nome.v}}" onChange="{{pd.nome.set}}" placeholder="Descrição completa do produto ou serviço"></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+              <label>Código (SKU)<input value="{{pd.cod.v}}" onChange="{{pd.cod.set}}" placeholder="Opcional"></label>
+              <label>Formato<select value="{{pd.formato.v}}" onChange="{{pd.formato.set}}"><option>Simples</option><option>Com variações</option><option>Com composição</option></select></label>
+              <label>Tipo<select value="{{pd.tipo.v}}" onChange="{{pd.tipo.set}}"><option>Produto</option><option>Serviço</option></select></label>
+              <label>Situação<span style="display:flex;align-items:center;gap:8px;min-height:42px;font-weight:500"><template data-if="pd.ativoMarcado"><input type="checkbox" checked onChange="{{pd.setAtivo}}" style="width:20px;height:20px;min-height:0"></template><template data-if="pd.ativoDesmarcado"><input type="checkbox" onChange="{{pd.setAtivo}}" style="width:20px;height:20px;min-height:0"></template>{{pd.ativoTxt}}</span></label>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+              <label>Preço de venda *<input value="{{pd.preco.v}}" onChange="{{pd.preco.set}}" inputmode="decimal" placeholder="0,00"></label>
+              <label>Unidade<input value="{{pd.unid.v}}" onChange="{{pd.unid.set}}" placeholder="UN, KG, M², SV…"></label>
+              <template data-if="pd.ehProduto"><label>Condição<select value="{{pd.condicao.v}}" onChange="{{pd.condicao.set}}"><option>Não especificado</option><option>Novo</option><option>Usado</option><option>Recondicionado</option></select></label></template>
+              <label>Linha de produto<select value="{{pd.linha.v}}" onChange="{{pd.linha.set}}"><option value="">—</option><template data-for="pd.linhas" data-as="o"><option>{{o}}</option></template></select></label>
+            </div>
+          </div>
+        </div>
+
+        <div role="tablist" aria-label="Seções do cadastro" style="display:flex;flex-wrap:wrap;border-bottom:1px solid #E3E8EC">
+          <template data-for="pd.abas" data-as="t"><button role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></template>
+        </div>
+
+        <template data-if="pd.aCarac">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+              <label>Marca<input value="{{pd.marca.v}}" onChange="{{pd.marca.set}}"></label>
+              <template data-if="pd.ehProduto"><label>Produção<select value="{{pd.producao.v}}" onChange="{{pd.producao.set}}"><option>Própria</option><option>Terceiros</option></select></label></template>
+              <template data-if="pd.ehProduto"><label>Data de validade<input type="date" value="{{pd.validade.v}}" onChange="{{pd.validade.set}}"></label></template>
+              <template data-if="pd.ehProduto"><label>Frete grátis<select value="{{pd.freteGratis.v}}" onChange="{{pd.freteGratis.set}}"><option>Não</option><option>Sim</option></select></label></template>
+            </div>
+            <template data-if="pd.ehProduto">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <h3 style="margin:0;font-size:15px">Dimensões e peso</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+                  <label>Peso líquido (kg)<input value="{{pd.pesoLiq.v}}" onChange="{{pd.pesoLiq.set}}" inputmode="decimal" placeholder="0,000"></label>
+                  <label>Peso bruto (kg)<input value="{{pd.pesoBruto.v}}" onChange="{{pd.pesoBruto.set}}" inputmode="decimal" placeholder="0,000"></label>
+                  <label>Largura<input value="{{pd.largura.v}}" onChange="{{pd.largura.set}}" inputmode="decimal"></label>
+                  <label>Altura<input value="{{pd.altura.v}}" onChange="{{pd.altura.set}}" inputmode="decimal"></label>
+                  <label>Profundidade<input value="{{pd.profundidade.v}}" onChange="{{pd.profundidade.set}}" inputmode="decimal"></label>
+                  <label>Unidade de medida<select value="{{pd.unMedida.v}}" onChange="{{pd.unMedida.set}}"><option>Centímetros</option><option>Metros</option><option>Milímetros</option></select></label>
+                  <label>Volumes<input value="{{pd.volumes.v}}" onChange="{{pd.volumes.set}}" inputmode="numeric"></label>
+                  <label>Itens por caixa<input value="{{pd.itensCaixa.v}}" onChange="{{pd.itensCaixa.set}}" inputmode="numeric"></label>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <h3 style="margin:0;font-size:15px">Código de barras</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-items:start">
+                  <div style="display:flex;flex-direction:column;gap:6px"><label>GTIN/EAN<input value="{{pd.gtin.v}}" onChange="{{pd.gtin.set}}" inputmode="numeric" placeholder="Deixe vazio se não tiver (vai SEM GTIN na nota)"></label><template data-if="pd.temGtinImg"><img src="{{pd.gtinImg}}" alt="Código de barras do GTIN" style="height:60px;align-self:flex-start"></template></div>
+                  <div style="display:flex;flex-direction:column;gap:6px"><label>GTIN/EAN tributário<input value="{{pd.gtinTrib.v}}" onChange="{{pd.gtinTrib.set}}" inputmode="numeric" placeholder="Da unidade tributável, se diferente"></label><template data-if="pd.temGtinTribImg"><img src="{{pd.gtinTribImg}}" alt="Código de barras do GTIN tributário" style="height:60px;align-self:flex-start"></template></div>
+                </div>
+                <template data-if="pd.temGtinAviso"><div style="font-size:13px;color:#B42318;font-weight:700">{{pd.gtinAviso}}</div></template>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">Código DUN (caixa)</h3><button onClick="{{pd.addDun}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px">+ Adicionar DUN</button></div>
+                <template data-for="pd.dun" data-as="x"><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end"><label>Código DUN-14<input value="{{x.cod.v}}" onChange="{{x.cod.set}}" inputmode="numeric"></label><label>Quantidade na caixa<input value="{{x.qtd.v}}" onChange="{{x.qtd.set}}" inputmode="numeric"></label><button onClick="{{x.tirar}}" style="background:#fff;border:1px solid #B42318;color:#B42318;border-radius:8px;padding:0 12px;font-weight:700;font-size:13px;min-height:42px">Remover</button></div></template>
+              </div>
+            </template>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0;font-size:15px">Listas de preço</h3><button onClick="{{pd.addLista}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px">+ Adicionar lista</button></div>
+              <template data-if="pd.temListas"><template data-for="pd.listas" data-as="x"><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end"><label>Nome da lista<input value="{{x.nome.v}}" onChange="{{x.nome.set}}" placeholder="Ex.: Atacado, Revenda"></label><label>Preço<input value="{{x.preco.v}}" onChange="{{x.preco.set}}" inputmode="decimal" placeholder="0,00"></label><button onClick="{{x.tirar}}" style="background:#fff;border:1px solid #B42318;color:#B42318;border-radius:8px;padding:0 12px;font-weight:700;font-size:13px;min-height:42px">Remover</button></div></template></template>
+            </div>
+            <label>Descrição curta<textarea value="{{pd.descCurta.v}}" onChange="{{pd.descCurta.set}}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #CBD4DB;border-radius:8px;padding:10px;font:inherit;font-size:15px;resize:vertical">{{pd.descCurta.v}}</textarea><span style="font-size:12px;color:#5A6B78;font-weight:400">{{pd.contaCurta}} · aparece na loja virtual e no orçamento</span></label>
+            <label>Descrição complementar<textarea value="{{pd.descCompl.v}}" onChange="{{pd.descCompl.set}}" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #CBD4DB;border-radius:8px;padding:10px;font:inherit;font-size:15px;resize:vertical">{{pd.descCompl.v}}</textarea><span style="font-size:12px;color:#5A6B78;font-weight:400">{{pd.contaCompl}}</span></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+              <label>Link externo<input value="{{pd.link.v}}" onChange="{{pd.link.set}}" placeholder="https://"></label>
+              <label>Vídeo<input value="{{pd.video.v}}" onChange="{{pd.video.set}}" placeholder="Link do YouTube ou Vimeo"></label>
+            </div>
+            <label>Observações<textarea value="{{pd.obs.v}}" onChange="{{pd.obs.set}}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #CBD4DB;border-radius:8px;padding:10px;font:inherit;font-size:15px;resize:vertical">{{pd.obs.v}}</textarea></label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start">
+              <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:600;font-size:14px">Tags</span>
+                <div style="display:flex;flex-wrap:wrap;gap:6px"><template data-for="pd.tags" data-as="t"><span style="display:inline-flex;align-items:center;gap:6px;background:#E6F4F1;color:#0A5F52;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600">{{t.t}}<button onClick="{{t.tirar}}" aria-label="Remover tag" style="background:none;border:0;color:#0A5F52;font-weight:700;padding:0;min-height:0">×</button></span></template></div>
+                <div style="display:flex;gap:6px"><input value="{{pd.novaTag}}" onChange="{{pd.setNovaTag}}" onKeyDown="{{pd.teclaTag}}" aria-label="Nova tag" placeholder="Digite e tecle Enter" style="flex:1;min-width:0"><button onClick="{{pd.addTag}}" style="background:#F3F6F9;border:1px solid #CBD4DB;border-radius:8px;padding:0 12px;font-weight:700;font-size:13px;min-height:42px">Adicionar</button></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <label>Categoria<select value="{{pd.categoria.v}}" onChange="{{pd.categoria.set}}"><option value="">Sem categoria</option><template data-for="pd.categorias" data-as="o"><option>{{o}}</option></template></select></label>
+                <div style="display:flex;gap:6px"><input value="{{pd.novaCat}}" onChange="{{pd.setNovaCat}}" aria-label="Nova categoria" placeholder="Nova categoria" style="flex:1;min-width:0"><button onClick="{{pd.addCat}}" style="background:#F3F6F9;border:1px solid #CBD4DB;border-radius:8px;padding:0 12px;font-weight:700;font-size:13px;min-height:42px">Criar</button></div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <template data-if="pd.aImg">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="position:relative;border:2px dashed #9FB3C0;border-radius:12px;padding:30px;text-align:center;color:#0A5F52;font-weight:600;background:#F7FAFB">Clique ou arraste aqui para adicionar imagens<div style="font-size:13px;color:#5A6B78;font-weight:400;margin-top:4px">Até 6 imagens. A primeira é a principal (vai na loja e no orçamento).</div><input type="file" accept="image/*" multiple onChange="{{pd.lerImagens}}" aria-label="Adicionar imagens" style="position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0"></div>
+            <template data-if="pd.temImagens"><div style="display:flex;flex-wrap:wrap;gap:12px"><template data-for="pd.imagens" data-as="m"><div style="display:flex;flex-direction:column;gap:4px;align-items:center;width:130px"><img src="{{m.src}}" alt="Imagem do produto" style="width:130px;height:130px;object-fit:contain;border:1px solid #E3E8EC;border-radius:10px;background:#fff"><template data-if="m.principal"><span style="font-size:12px;font-weight:700;color:#0E7C6B">Principal</span></template><template data-if="m.outra"><button onClick="{{m.capa}}" style="background:none;border:0;color:#0E7C6B;font-weight:600;font-size:12px;padding:0;min-height:0">Tornar principal</button></template><button onClick="{{m.tirar}}" style="background:none;border:0;color:#B42318;font-weight:600;font-size:12px;padding:0;min-height:0">Remover</button></div></template></div></template>
+          </div>
+        </template>
+
+        <template data-if="pd.aEst">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <label style="flex-direction:row;align-items:center;gap:8px"><template data-if="pd.ctrlMarcado"><input type="checkbox" checked onChange="{{pd.setCtrl}}" style="width:20px;height:20px;min-height:0"></template><template data-if="pd.ctrlDesmarcado"><input type="checkbox" onChange="{{pd.setCtrl}}" style="width:20px;height:20px;min-height:0"></template>Controlar estoque deste produto</label>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+              <template data-if="pd.ehNovo"><label>Estoque inicial<input value="{{pd.ini.v}}" onChange="{{pd.ini.set}}" inputmode="decimal"></label></template>
+              <label>Estoque mínimo<input value="{{pd.min.v}}" onChange="{{pd.min.set}}" inputmode="decimal"></label>
+              <label>Estoque máximo<input value="{{pd.max.v}}" onChange="{{pd.max.set}}" inputmode="decimal"></label>
+              <label>Preço de custo<input value="{{pd.custo.v}}" onChange="{{pd.custo.set}}" inputmode="decimal" placeholder="0,00"></label>
+              <label>Localização<input value="{{pd.localizacao.v}}" onChange="{{pd.localizacao.set}}" placeholder="Ex.: Prateleira A3"></label>
+              <label>Crossdocking (dias)<input value="{{pd.crossdocking.v}}" onChange="{{pd.crossdocking.set}}" inputmode="numeric"></label>
+            </div>
+            <div style="font-size:14px;color:#14212B"><b>Saldo atual:</b> {{pd.saldoTxt}} <span style="color:#5A6B78;font-size:13px">— entradas e saídas são lançadas na tela Estoque.</span></div>
+          </div>
+        </template>
+
+        <template data-if="pd.aForn">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span style="font-size:14px;color:#5A6B78">Quem vende este produto para você e por quanto.</span><button onClick="{{pd.addPforn}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:36px">+ Adicionar fornecedor</button></div>
+            <template data-if="pd.temPforn"><template data-for="pd.pforn" data-as="x"><div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:end">
+              <label>Fornecedor<select value="{{x.nome.v}}" onChange="{{x.nome.set}}"><template data-for="pd.fornsOpts" data-as="o"><option>{{o}}</option></template></select></label>
+              <label>Código no fornecedor<input value="{{x.cod.v}}" onChange="{{x.cod.set}}"></label>
+              <label>Preço de compra<input value="{{x.preco.v}}" onChange="{{x.preco.set}}" inputmode="decimal" placeholder="0,00"></label>
+              <span style="min-height:42px;display:flex;align-items:center"><template data-if="x.padrao"><span style="font-size:12px;font-weight:700;color:#0E7C6B">Padrão</span></template><template data-if="x.naoPadrao"><button onClick="{{x.setPadrao}}" style="background:none;border:0;color:#0E7C6B;font-weight:600;font-size:12px;padding:0;min-height:0">Tornar padrão</button></template></span>
+              <button onClick="{{x.tirar}}" style="background:#fff;border:1px solid #B42318;color:#B42318;border-radius:8px;padding:0 12px;font-weight:700;font-size:13px;min-height:42px">Remover</button>
+            </div></template></template>
+          </div>
+        </template>
+
+        <template data-if="pd.aTrib">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <template data-if="pd.ehProduto">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                <label style="grid-column:1/-1">Origem *<select value="{{pd.origem.v}}" onChange="{{pd.origem.set}}"><template data-for="pd.origens" data-as="o"><option>{{o}}</option></template></select></label>
+                <label>NCM *<input value="{{pd.ncm.v}}" onChange="{{pd.ncm.set}}" inputmode="numeric" placeholder="0000.00.00"><a href="{{pd.linkNcm}}" target="_blank" rel="noopener" style="font-size:12px;color:#0E7C6B;font-weight:600">Consultar NCM (Siscomex)</a></label>
+                <label>CEST<input value="{{pd.cest.v}}" onChange="{{pd.cest.set}}" inputmode="numeric" placeholder="00.000.00"></label>
+                <label>Tipo do item<select value="{{pd.tipoItem.v}}" onChange="{{pd.tipoItem.set}}"><template data-for="pd.tiposItem" data-as="o"><option>{{o}}</option></template></select></label>
+                <label>% aprox. de tributos<input value="{{pd.pTrib.v}}" onChange="{{pd.pTrib.set}}" inputmode="decimal" placeholder="Lei da transparência"></label>
+                <label>Grupo de produtos<input value="{{pd.grupo.v}}" onChange="{{pd.grupo.set}}" placeholder="Para regras fiscais"></label>
+                <label>Código de exceção da TIPI<input value="{{pd.exTipi.v}}" onChange="{{pd.exTipi.set}}" inputmode="numeric"></label>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <h3 style="margin:0;font-size:15px">ICMS ST (retido anteriormente)</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+                  <label>Valor base ST retenção<input value="{{pd.bcSTRet.v}}" onChange="{{pd.bcSTRet.set}}" inputmode="decimal" placeholder="0,00"></label>
+                  <label>Valor ST para retenção<input value="{{pd.vSTRet.v}}" onChange="{{pd.vSTRet.set}}" inputmode="decimal" placeholder="0,00"></label>
+                  <label>Valor ICMS próprio do substituto<input value="{{pd.vICMSSubst.v}}" onChange="{{pd.vICMSSubst.set}}" inputmode="decimal" placeholder="0,00"></label>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <h3 style="margin:0;font-size:15px">PIS / COFINS (valor fixo por unidade, se houver)</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+                  <label>Valor PIS fixo<input value="{{pd.pisFixo.v}}" onChange="{{pd.pisFixo.set}}" inputmode="decimal" placeholder="0,0000"></label>
+                  <label>Valor COFINS fixo<input value="{{pd.cofinsFixo.v}}" onChange="{{pd.cofinsFixo.set}}" inputmode="decimal" placeholder="0,0000"></label>
+                </div>
+              </div>
+            </template>
+            <template data-if="pd.ehServico">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+                <label>Código do serviço (LC 116) *<input value="{{pd.lc116.v}}" onChange="{{pd.lc116.set}}" placeholder="Ex.: 14.06"></label>
+                <label>Código de tributação nacional<input value="{{pd.cTribNac.v}}" onChange="{{pd.cTribNac.set}}" inputmode="numeric" placeholder="6 números (NFS-e nacional)"></label>
+                <label>NBS<input value="{{pd.nbs.v}}" onChange="{{pd.nbs.set}}" inputmode="numeric" placeholder="Nomenclatura brasileira de serviços"></label>
+                <label>Alíquota de ISS (%)<input value="{{pd.aliqISS.v}}" onChange="{{pd.aliqISS.set}}" inputmode="decimal" placeholder="Ex.: 3,00"></label>
+                <label>ISS retido pelo tomador<select value="{{pd.issRetido.v}}" onChange="{{pd.issRetido.set}}"><option>Não</option><option>Sim</option></select></label>
+                <label>% aprox. de tributos<input value="{{pd.pTrib.v}}" onChange="{{pd.pTrib.set}}" inputmode="decimal"></label>
+              </div>
+            </template>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+              <label>Classificação IBS/CBS (cClassTrib)<input value="{{pd.cClassTrib.v}}" onChange="{{pd.cClassTrib.set}}" inputmode="numeric" placeholder="000001 = tributação integral"></label>
+            </div>
+            <label>Informações adicionais (vão na nota)<textarea value="{{pd.infAdic.v}}" onChange="{{pd.infAdic.set}}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #CBD4DB;border-radius:8px;padding:10px;font:inherit;font-size:15px;resize:vertical">{{pd.infAdic.v}}</textarea></label>
+            <p style="margin:0;font-size:13px;color:#5A6B78">CST/CSOSN, CFOP e alíquotas vêm da natureza de operação escolhida na venda. Na dúvida sobre NCM, CEST ou classificação, confirme com a contabilidade.</p>
+          </div>
+        </template>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;border-top:1px solid #EEF1F4;padding-top:14px"><button onClick="{{cancelar}}" style="background:#fff;border:1px solid #0E7C6B;color:#0E7C6B;border-radius:8px;padding:10px 22px;font-weight:700;font-size:14px;min-height:42px">Cancelar</button><button onClick="{{salvar}}" style="background:#0E7C6B;color:#fff;border:1px solid #0E7C6B;border-radius:8px;padding:10px 26px;font-weight:700;font-size:14px;min-height:42px">Salvar</button></div>
+      </section>
+    </template>
     <template data-if="formAberto">
       <section style="background:#fff;border:2px solid #0E7C6B;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px">
         <h2 style="margin:0;font-size:17px">{{formTitulo}}</h2>
@@ -149,11 +486,11 @@ h1{letter-spacing:-.02em}
       <template data-if="ehPessoa">
         <div style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;min-width:820px">
-            <thead><tr><th>Nome</th><th>CPF / CNPJ</th><th>Cidade</th><th>Telefone</th><th>E-mail</th><th></th></tr></thead>
+            <thead><tr><th>Nome</th><th>CPF / CNPJ</th><th>Cidade</th><th>Telefone</th><th>E-mail</th><th>Situação</th><th></th></tr></thead>
             <tbody>
               <template data-for="linhasPessoa" data-as="x">
                 <tr>
-                  <td style="font-weight:600">{{x.nome}}</td><td style="white-space:nowrap">{{x.doc}}</td><td>{{x.cidade}}</td><td style="white-space:nowrap">{{x.fone}}</td><td>{{x.email}}</td>
+                  <td><div style="display:flex;gap:10px;align-items:center"><template data-if="x.temFoto"><img src="{{x.foto}}" alt="" style="width:32px;height:32px;border-radius:50%;object-fit:cover"></template><div><div style="font-weight:600">{{x.nome}}</div><div style="font-size:12px;color:#5A6B78">{{x.fantasia}}</div></div></div></td><td style="white-space:nowrap">{{x.doc}}</td><td>{{x.cidade}}</td><td style="white-space:nowrap">{{x.fone}}</td><td>{{x.email}}</td><td style="{{x.sitStyle}}">{{x.sit}}</td>
                   <td><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap">
                     <template data-if="x.confirmar"><span style="font-size:13px;font-weight:600;align-self:center">Excluir?</span><button onClick="{{x.excluirOk}}" style="{{btnPerigo}}">Sim, excluir</button><button onClick="{{x.excluirNao}}" style="{{btnNao}}">Não</button></template>
                     <button onClick="{{x.editar}}" style="{{btnEditar}}">Editar</button><button onClick="{{x.pedirExcluir}}" style="{{btnExcluir}}">Excluir</button>
@@ -449,7 +786,7 @@ class Component extends DCLogic {
         estStyle: baixo ? 'color:#B42318;font-weight:700' : (p.ctrl ? 'font-weight:600' : 'color:#5A6B78'),
         estAviso: baixo ? 'Abaixo do mínimo (' + (p.min || 0) + ')' : '',
         chave: 'p' + i,
-        editar: () => this.setState({ form: { modo: 'edit', idx: i, d: Object.assign({}, p, { preco: fmtN(p.preco), custo: fmtN(p.custo), ini: String(p.ini || 0), min: String(p.min || 0) }) }, erro: '', msg: '', excluir: null }),
+        editar: () => this.setState({ form: { modo: 'edit', idx: i, d: prodParaForm(p, st.aba) }, abaProd: 'carac', erro: '', msg: '', excluir: null }),
         pedirExcluir: () => this.setState({ excluir: 'p' + i, msg: '' }),
         confirmar: st.excluir === 'p' + i,
         excluirOk: () => { const l = this.produtos().slice(); const nome = l[i].nome; l.splice(i, 1); this.dbSet('produtos_' + eid, l); this.setState({ excluir: null, msg: 'Excluído: ' + nome + '.' }); },
@@ -459,8 +796,8 @@ class Component extends DCLogic {
     const listaPessoas = st.aba === 'forn' ? forns : clientes;
     const chaveP = st.aba === 'forn' ? 'fornecedores_' + eid : 'clientes_' + eid;
     const linhasPessoa = listaPessoas.map((c, i) => ({ c, i })).filter(({ c }) => bate(c.nome, c.doc, c.cidade, c.email)).map(({ c, i }) => ({
-      nome: c.nome, doc: c.doc || '—', cidade: c.cidade || '—', fone: c.fone || '—', email: c.email || '—',
-      editar: () => this.setState({ form: { modo: 'edit', idx: i, d: Object.assign({}, c, { doc: String(c.doc || '').replace(/^(CPF|CNPJ)\s*/, '').replace('Sem documento', '') }) }, erro: '', msg: '', excluir: null }),
+      nome: c.nome, fantasia: c.full && c.full.fantasia ? c.full.fantasia : '', doc: c.doc || '—', cidade: c.cidade || '—', fone: c.fone || '—', email: c.email || '—', sit: c.situacao || 'Ativo', sitStyle: (c.situacao || 'Ativo') === 'Ativo' ? 'color:#0A5F52;font-weight:700' : 'color:#5A6B78;font-weight:700', foto: c.full && c.full.foto ? c.full.foto : '', temFoto: !!(c.full && c.full.foto),
+      editar: () => this.setState({ form: { modo: 'edit', idx: i, d: paraForm(c, st.aba), dono: 'Carlos Mendes' }, abaEnd: 'geral', erro: '', aviso: '', msg: '', excluir: null }),
       pedirExcluir: () => this.setState({ excluir: 'c' + i, msg: '' }),
       confirmar: st.excluir === 'c' + i,
       excluirOk: () => { const l = (st.aba === 'forn' ? this.fornecedores() : this.clientes()).slice(); const nome = l[i].nome; l.splice(i, 1); this.dbSet(chaveP, l); this.setState({ excluir: null, msg: 'Excluído: ' + nome + '.' }); },
@@ -479,13 +816,235 @@ class Component extends DCLogic {
     // ---------- formulário ----------
     const f = st.form;
     const setCampo = (k, v) => this.setState({ form: Object.assign({}, this.state.form, { d: Object.assign({}, this.state.form.d, { [k]: v }) }), erro: '' });
-    const campos = f ? CAMPOS[st.aba].filter((c) => !(c.soNovo && f.modo === 'edit')).map((c) => ({
+    const campos = f && st.aba === 'pag' ? CAMPOS[st.aba].filter((c) => !(c.soNovo && f.modo === 'edit')).map((c) => ({
       label: c.label, ph: c.ph || '', val: f.d[c.k] == null ? '' : String(f.d[c.k]),
       texto: !c.opts && !c.check, select: !!c.opts, check: !!c.check, marcado: !!f.d[c.k], desmarcado: !f.d[c.k],
       opts: c.opts || [], estilo: c.larga ? 'grid-column:1 / -1' : '', modo: c.dec ? 'decimal' : 'text',
       set: (e) => setCampo(c.k, c.check ? e.target.checked : e.target.value)
     })) : [];
+    const ehPessoaAba = st.aba === 'cli' || st.aba === 'forn';
+    // ---------- cadastro completo de cliente / fornecedor (padrão Bling) ----------
+    const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
+    const natsDb = this.db('nat_' + eid, null);
+    const nomesNat = (natsDb && natsDb.length ? natsDb.map((n) => n.nome) : ['Venda de mercadoria', 'Venda com ST', 'Devolução de compra', 'Remessa para conserto', 'Prestação de serviço', 'Entrada de mercadoria']);
+    const linhasCompra = this.db('linhasprod_' + eid, ['Móveis sob medida', 'Matéria-prima', 'Material pesado', 'Serviços']);
+    const pessoaVazia = (aba) => ({ nome: '', fantasia: '', codigo: '', tipoPessoa: 'J', docN: '', crtCli: '0', desde: new Date().toISOString().slice(0, 10), contribuinte: '9', ie: '', ieIsento: false, im: '',
+      end: { cep: '', uf: '', cidade: '', bairro: '', endereco: '', numero: '', complemento: '' }, cob: { igual: true, cep: '', uf: '', cidade: '', bairro: '', endereco: '', numero: '', complemento: '' },
+      infoContato: '', contatos: [], fone: '', fax: '', celular: '', operadora: '', orgaoPublico: 'N', email: '', emailNfe: '', site: '', skype: '', proximaVisita: '',
+      tipos: [aba === 'forn' ? 'Fornecedor' : 'Cliente'], situacao: 'Ativo', vendedor: '', natPadrao: '', indConsumo: '1', suframa: '', foto: '',
+      linhas: [], limite: 'ilimitado', limiteValor: '', condPag: '', categoria: '', obs: '', anexos: [], alteradoEm: '' });
+    // registro antigo (só nome/doc/cidade) -> formulário completo
+    const paraForm = (c, aba) => {
+      const v = pessoaVazia(aba);
+      if (c.full) return Object.assign(v, JSON.parse(JSON.stringify(c.full)));
+      const dn = so(c.doc); const cid = String(c.cidade || '').split('/');
+      return Object.assign(v, { nome: c.nome || '', docN: dn, tipoPessoa: dn.length === 11 ? 'F' : 'J', fone: c.fone || '', email: c.email || '', end: Object.assign(v.end, { cidade: (cid[0] || '').trim(), uf: (cid[1] || '').trim().toUpperCase() }) });
+    };
+    const cpfOk = (c) => { c = so(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; let s = 0; for (let i = 0; i < 9; i++) s += +c[i] * (10 - i); let d = (s * 10) % 11 % 10; if (d !== +c[9]) return false; s = 0; for (let i = 0; i < 10; i++) s += +c[i] * (11 - i); d = (s * 10) % 11 % 10; return d === +c[10]; };
+    const cnpjOk = (c) => { c = so(c); if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false; const k = (n) => { let s = 0, p = n - 7; for (let i = 0; i < n; i++) { s += +c[i] * p--; if (p < 2) p = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; }; return k(12) === +c[12] && k(13) === +c[13]; };
+    const fmtDoc = (n) => n.length === 11 ? n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : n.length === 14 ? n.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : n;
+    const P = f && ehPessoaAba ? f.d : null;
+    const upd = (fn) => { const d = JSON.parse(JSON.stringify(this.state.form.d)); fn(d); this.setState({ form: Object.assign({}, this.state.form, { d }), erro: '' }); };
+    const campo = (k, tipo) => ({ v: P ? (P[k] == null ? '' : P[k]) : '', set: (e) => upd((d) => { d[k] = tipo === 'check' ? e.target.checked : e.target.value; }) });
+    const campoEnd = (grupo, k) => ({ v: P ? P[grupo][k] : '', set: (e) => upd((d) => { d[grupo][k] = e.target.value; }) });
+    const buscarCep = (grupo) => async () => {
+      const cep = so(this.state.form.d[grupo].cep);
+      if (cep.length !== 8) return this.setState({ erro: 'O CEP tem 8 números.' });
+      this.setState({ buscando: 'Buscando o CEP…' });
+      try {
+        const r = await fetch('https://viacep.com.br/ws/' + cep + '/json/').then((x) => x.json());
+        if (r.erro) throw new Error('CEP não encontrado');
+        upd((d) => Object.assign(d[grupo], { cep: cep.replace(/(\d{5})(\d{3})/, '$1-$2'), uf: r.uf, cidade: r.localidade, bairro: r.bairro || d[grupo].bairro, endereco: r.logradouro || d[grupo].endereco }));
+        this.setState({ buscando: '' });
+      } catch (e) { this.setState({ buscando: '', erro: 'Não encontrei esse CEP. Preencha o endereço à mão.' }); }
+    };
+    const buscarCnpj = async () => {
+      const cn = so(this.state.form.d.docN);
+      if (!cnpjOk(cn)) return this.setState({ erro: 'Digite um CNPJ válido para buscar os dados na Receita.' });
+      this.setState({ buscando: 'Buscando os dados na Receita…' });
+      try {
+        const r = await fetch('https://brasilapi.com.br/api/cnpj/v1/' + cn).then((x) => x.json());
+        if (!r.razao_social) throw new Error('não encontrado');
+        upd((d) => {
+          d.nome = r.razao_social; d.fantasia = r.nome_fantasia || d.fantasia;
+          Object.assign(d.end, { cep: String(r.cep || '').replace(/(\d{5})(\d{3})/, '$1-$2'), uf: r.uf, cidade: r.municipio, bairro: r.bairro, endereco: ((r.descricao_tipo_de_logradouro || '') + ' ' + (r.logradouro || '')).trim(), numero: r.numero || '', complemento: r.complemento || '' });
+          if (r.ddd_telefone_1 && !d.fone) d.fone = r.ddd_telefone_1;
+          if (r.email && !d.email) d.email = String(r.email).toLowerCase();
+          d.crtCli = r.opcao_pelo_mei ? '4' : r.opcao_pelo_simples ? '1' : d.crtCli;
+        });
+        this.setState({ buscando: '', aviso: 'Dados importados da Receita Federal. Confira e complete a inscrição estadual.' });
+      } catch (e) { this.setState({ buscando: '', erro: 'Não consegui buscar esse CNPJ agora. Preencha à mão.' }); }
+    };
+    const lerFoto = (ev) => {
+      const fl = ev.target.files && ev.target.files[0]; if (!fl) return;
+      if (!/^image\//.test(fl.type)) return this.setState({ erro: 'A foto precisa ser uma imagem (JPG ou PNG).' });
+      const img = new Image(); const url = URL.createObjectURL(fl);
+      img.onload = () => { const c = document.createElement('canvas'); const t = 160; const s = Math.min(t / img.width, t / img.height, 1); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); upd((d) => { d.foto = c.toDataURL('image/jpeg', 0.82); }); };
+      img.src = url;
+    };
+    const lerAnexos = (ev) => {
+      const fs = Array.from(ev.target.files || []); if (!fs.length) return;
+      const quem = this.state.form && this.state.form.dono ? this.state.form.dono : 'Usuário';
+      fs.forEach((fl) => {
+        const meta = { id: 'a' + Date.now() + Math.random().toString(36).slice(2, 6), nome: fl.name, tamanho: fl.size, data: new Date().toLocaleString('pt-BR'), dono: quem, url: '' };
+        if (fl.size <= 400 * 1024) { const r = new FileReader(); r.onload = () => upd((d) => { d.anexos.push(Object.assign(meta, { url: r.result })); }); r.readAsDataURL(fl); }
+        else upd((d) => { d.anexos.push(Object.assign(meta, { grande: true })); });
+      });
+    };
+    const tamTxt = (b) => b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    const TIPOS_CONTATO = ['Cliente', 'Fornecedor', 'Transportador', 'Técnico', 'Vendedor'];
+    const pform = P ? {
+      titulo: (f.modo === 'edit' ? 'Editar ' : 'Novo ') + (st.aba === 'forn' ? 'fornecedor' : 'cliente'), alterado: P.alteradoEm ? 'Alterado em ' + P.alteradoEm : '',
+      nome: campo('nome'), fantasia: campo('fantasia'), codigo: campo('codigo'), tipoPessoa: campo('tipoPessoa'), docN: campo('docN'), crtCli: campo('crtCli'), desde: campo('desde'),
+      contribuinte: campo('contribuinte'), ie: { v: P.ieIsento ? 'ISENTO' : P.ie, set: (e) => upd((d) => { d.ie = e.target.value; }) }, ieIsento: campo('ieIsento', 'check'), ieMarcado: !!P.ieIsento, ieDesmarcado: !P.ieIsento, im: campo('im'),
+      docLabel: P.tipoPessoa === 'F' ? 'CPF' : P.tipoPessoa === 'E' ? 'Documento estrangeiro' : 'CNPJ', ehPJ: P.tipoPessoa === 'J', buscarCnpj,
+      abaEnd: st.abaEnd || 'geral', endGeral: (st.abaEnd || 'geral') === 'geral', endCob: st.abaEnd === 'cob',
+      abasEnd: [['geral', 'Geral'], ['cob', 'Cobrança']].map((a) => ({ label: a[1], pick: () => this.setState({ abaEnd: a[0] }), style: 'background:none;border:0;border-bottom:3px solid ' + ((st.abaEnd || 'geral') === a[0] ? '#0E7C6B' : 'transparent') + ';padding:8px 4px;margin-right:16px;font-weight:700;font-size:14px;color:' + ((st.abaEnd || 'geral') === a[0] ? '#14212B' : '#5A6B78') + ';min-height:40px' })),
+      g: { cep: campoEnd('end', 'cep'), uf: campoEnd('end', 'uf'), cidade: campoEnd('end', 'cidade'), bairro: campoEnd('end', 'bairro'), endereco: campoEnd('end', 'endereco'), numero: campoEnd('end', 'numero'), complemento: campoEnd('end', 'complemento'), buscar: buscarCep('end') },
+      c: { cep: campoEnd('cob', 'cep'), uf: campoEnd('cob', 'uf'), cidade: campoEnd('cob', 'cidade'), bairro: campoEnd('cob', 'bairro'), endereco: campoEnd('cob', 'endereco'), numero: campoEnd('cob', 'numero'), complemento: campoEnd('cob', 'complemento'), buscar: buscarCep('cob') },
+      cobIgual: !!P.cob.igual, cobDiferente: !P.cob.igual, setCobIgual: (e) => upd((d) => { d.cob.igual = e.target.checked; }),
+      ufs: UFS, infoContato: campo('infoContato'), fone: campo('fone'), fax: campo('fax'), celular: campo('celular'), operadora: campo('operadora'), orgaoPublico: campo('orgaoPublico'),
+      email: campo('email'), emailNfe: campo('emailNfe'), site: campo('site'), skype: campo('skype'), proximaVisita: campo('proximaVisita'),
+      contatos: P.contatos.map((c, i) => ({ nome: { v: c.nome, set: (e) => upd((d) => { d.contatos[i].nome = e.target.value; }) }, setor: { v: c.setor, set: (e) => upd((d) => { d.contatos[i].setor = e.target.value; }) }, fone: { v: c.fone, set: (e) => upd((d) => { d.contatos[i].fone = e.target.value; }) }, email: { v: c.email, set: (e) => upd((d) => { d.contatos[i].email = e.target.value; }) }, tirar: () => upd((d) => { d.contatos.splice(i, 1); }) })),
+      temContatos: P.contatos.length > 0, addContato: () => upd((d) => { d.contatos.push({ nome: '', setor: '', fone: '', email: '' }); }),
+      tipos: TIPOS_CONTATO.map((t) => ({ label: t, on: P.tipos.indexOf(t) >= 0, style: 'border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;min-height:36px;' + (P.tipos.indexOf(t) >= 0 ? 'background:#0B2239;color:#fff;border:1px solid #0B2239' : 'background:#fff;color:#3D4D59;border:1px solid #CBD4DB'), pick: () => upd((d) => { const i = d.tipos.indexOf(t); if (i >= 0) d.tipos.splice(i, 1); else d.tipos.push(t); }) })),
+      situacao: campo('situacao'), vendedor: campo('vendedor'), natPadrao: campo('natPadrao'), nats: nomesNat, indConsumo: campo('indConsumo'), suframa: campo('suframa'),
+      foto: P.foto, temFoto: !!P.foto, semFoto: !P.foto, lerFoto, tirarFoto: () => upd((d) => { d.foto = ''; }),
+      linhas: linhasCompra.map((l) => ({ label: l, marcado: P.linhas.indexOf(l) >= 0, desmarcado: P.linhas.indexOf(l) < 0, set: () => upd((d) => { const i = d.linhas.indexOf(l); if (i >= 0) d.linhas.splice(i, 1); else d.linhas.push(l); }) })),
+      novaLinha: st.novaLinha || '', setNovaLinha: (e) => this.setState({ novaLinha: e.target.value }),
+      addLinha: () => { const n = String(st.novaLinha || '').trim(); if (!n) return; if (linhasCompra.indexOf(n) < 0) this.dbSet('linhasprod_' + eid, linhasCompra.concat([n])); upd((d) => { if (d.linhas.indexOf(n) < 0) d.linhas.push(n); }); this.setState({ novaLinha: '' }); },
+      limIlimitado: P.limite === 'ilimitado', limZero: P.limite === 'zero', limValor: P.limite === 'valor',
+      limites: [['ilimitado', 'Ilimitado'], ['zero', 'Limite zero'], ['valor', 'Definir valor']].map((x) => ({ label: x[1], style: 'border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;min-height:36px;' + (P.limite === x[0] ? 'background:#0E7C6B;color:#fff;border:1px solid #0E7C6B' : 'background:#fff;color:#3D4D59;border:1px solid #CBD4DB'), pick: () => upd((d) => { d.limite = x[0]; }) })),
+      limiteValor: campo('limiteValor'), condPag: campo('condPag'), condOpts: this.formasPag().filter((x) => x.ativa !== false).map((x) => x.nome),
+      categoria: campo('categoria'), categorias: st.aba === 'forn' ? ['Fornecedor de matéria-prima', 'Fornecedor de serviços', 'Concessionária (água, luz)', 'Aluguel', 'Impostos', 'Outros'] : ['Consumidor final', 'Revenda', 'Construtora', 'Órgão público', 'Outros'],
+      obs: campo('obs'),
+      anexos: P.anexos.map((a, i) => ({ nome: a.nome, dono: a.dono, tam: tamTxt(a.tamanho), data: a.data, url: a.url, temUrl: !!a.url, semUrl: !a.url, sel: !!(st.anexSel || {})[a.id], naoSel: !(st.anexSel || {})[a.id], toggle: () => this.setState({ anexSel: Object.assign({}, st.anexSel || {}, { [a.id]: !(st.anexSel || {})[a.id] }) }) })),
+      temAnexos: P.anexos.length > 0, semAnexos: P.anexos.length === 0, lerAnexos,
+      excluirAnexos: () => { const s = st.anexSel || {}; upd((d) => { d.anexos = d.anexos.filter((a) => !s[a.id]); }); this.setState({ anexSel: {} }); },
+      buscando: st.buscando || '', temBuscando: !!st.buscando, aviso: st.aviso || '', temAviso: !!st.aviso
+    } : {};
+    const salvarPessoa = () => {
+      const d = JSON.parse(JSON.stringify(this.state.form.d)); const aba = st.aba;
+      if (!String(d.nome).trim()) return this.setState({ erro: 'Preencha o nome.' });
+      const dn = so(d.docN);
+      if (d.tipoPessoa === 'F' && dn && !cpfOk(dn)) return this.setState({ erro: 'CPF inválido. Confira os números.' });
+      if (d.tipoPessoa === 'J' && dn && !cnpjOk(dn)) return this.setState({ erro: 'CNPJ inválido. Confira os números.' });
+      if (d.contribuinte === '1' && !d.ieIsento && !so(d.ie)) return this.setState({ erro: 'Contribuinte do ICMS precisa da inscrição estadual (ou marque IE isento).' });
+      if (d.end.cep && so(d.end.cep).length !== 8) return this.setState({ erro: 'O CEP tem 8 números.' });
+      for (const k of ['email', 'emailNfe']) if (d[k] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d[k])) return this.setState({ erro: 'Confira o e-mail' + (k === 'emailNfe' ? ' para envio da NF-e.' : '.') });
+      if (d.limite === 'valor' && !(parseFloat(String(d.limiteValor).replace(/\./g, '').replace(',', '.')) > 0)) return this.setState({ erro: 'Informe o valor do limite de crédito.' });
+      if (!d.tipos.length) return this.setState({ erro: 'Escolha pelo menos um tipo de contato.' });
+      d.nome = d.nome.trim(); d.docN = dn; d.alteradoEm = new Date().toLocaleString('pt-BR') + ', por ' + (this.state.form.dono || 'usuário');
+      const reg = { nome: d.nome, doc: dn ? (dn.length === 11 ? 'CPF ' : 'CNPJ ') + fmtDoc(dn) : 'Sem documento', cidade: d.end.cidade ? d.end.cidade + (d.end.uf ? '/' + d.end.uf : '') : '', fone: d.fone || d.celular || '', email: d.email || '', situacao: d.situacao, full: d };
+      const l = (aba === 'forn' ? this.fornecedores() : this.clientes()).slice();
+      if (dn && l.some((x, j) => so(x.doc) === dn && !(f.modo === 'edit' && j === f.idx))) return this.setState({ erro: 'Já existe um cadastro com esse ' + (dn.length === 11 ? 'CPF' : 'CNPJ') + '.' });
+      if (f.modo === 'edit') l[f.idx] = reg; else l.unshift(reg);
+      this.dbSet(chaveP, l);
+      this.setState({ form: null, erro: '', aviso: '', msg: (f.modo === 'edit' ? 'Alterações salvas: ' : 'Cadastrado: ') + d.nome + '.' });
+    };
+    // ---------- cadastro completo de produto / serviço (padrão Bling) ----------
+    const ehProdAba = st.aba === 'prod' || st.aba === 'serv';
+    const ORIGENS = ['0 - Nacional, exceto as indicadas nos códigos 3, 4, 5 e 8', '1 - Estrangeira - importação direta', '2 - Estrangeira - adquirida no mercado interno', '3 - Nacional, com conteúdo de importação entre 40% e 70%', '4 - Nacional, produzida conforme processos produtivos básicos', '5 - Nacional, com conteúdo de importação de até 40%', '6 - Estrangeira - importação direta, sem similar nacional (CAMEX)', '7 - Estrangeira - mercado interno, sem similar nacional (CAMEX)', '8 - Nacional, com conteúdo de importação superior a 70%'];
+    const TIPOS_ITEM = ['00 - Mercadoria para revenda', '01 - Matéria-prima', '02 - Embalagem', '03 - Produto em processo', '04 - Produto acabado', '05 - Subproduto', '06 - Produto intermediário', '07 - Material de uso e consumo', '08 - Ativo imobilizado', '09 - Serviços', '10 - Outros insumos', '99 - Outras'];
+    const prodVazio = (aba) => ({ tipo: aba === 'serv' ? 'Serviço' : 'Produto', nome: '', cod: '', formato: 'Simples', ativo: true, preco: '', unid: aba === 'serv' ? 'SV' : 'UN', condicao: 'Não especificado', linha: '',
+      marca: '', producao: 'Própria', validade: '', freteGratis: 'Não', pesoLiq: '', pesoBruto: '', largura: '', altura: '', profundidade: '', volumes: '', itensCaixa: '', unMedida: 'Centímetros', gtin: '', gtinTrib: '',
+      dun: [], listas: [], descCurta: '', descCompl: '', link: '', video: '', obs: '', tags: [], categoria: '',
+      imagens: [], ctrl: aba !== 'serv', ini: '0', min: '0', max: '', localizacao: '', crossdocking: '', custo: '',
+      fornecedores: [], origem: ORIGENS[0], ncm: '', cest: '', tipoItem: aba === 'serv' ? TIPOS_ITEM[9] : TIPOS_ITEM[0], pTrib: '', grupo: '', bcSTRet: '', vSTRet: '', vICMSSubst: '', exTipi: '', pisFixo: '', cofinsFixo: '', cClassTrib: '000001', infAdic: '',
+      lc116: '', cTribNac: '', nbs: '', aliqISS: '', issRetido: 'Não', alteradoEm: '' });
+    const num = (v) => (v === undefined || v === null || v === '' ? '' : String(v).replace('.', ','));
+    const prodParaForm = (p, aba) => { const v = prodVazio(aba); const c = JSON.parse(JSON.stringify(p)); Object.keys(c).forEach((k) => { if (c[k] !== undefined) v[k] = c[k]; }); ['ini', 'min', 'max'].forEach((k) => { v[k] = num(c[k]); }); v.preco = c.preco ? fmtN(c.preco) : ''; v.custo = c.custo ? fmtN(c.custo) : ''; return v; };
+    const PD = f && ehProdAba ? f.d : null;
+    const pc = (k, tipo) => ({ v: PD ? (PD[k] == null ? '' : PD[k]) : '', set: (e) => upd((d) => { d[k] = tipo === 'check' ? e.target.checked : e.target.value; }) });
+    const eanOk = (g) => { g = so(g); if (![8, 12, 13, 14].includes(g.length)) return false; const ds = g.split('').map(Number); const dv = ds.pop(); let s = 0; ds.reverse().forEach((d, i) => { s += d * (i % 2 === 0 ? 3 : 1); }); return (10 - (s % 10)) % 10 === dv; };
+    const codBarras = (g) => {
+      g = so(g); if (g.length !== 13 || !eanOk(g)) return '';
+      try {
+        const L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
+        const G = L.map((x) => x.split('').map((b) => (b === '1' ? '0' : '1')).reverse().join('')); const R = L.map((x) => x.split('').map((b) => (b === '1' ? '0' : '1')).join(''));
+        const PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'];
+        let bits = '101'; const par = PAR[+g[0]];
+        for (let i = 1; i <= 6; i++) bits += (par[i - 1] === 'L' ? L : G)[+g[i]];
+        bits += '01010'; for (let i = 7; i <= 12; i++) bits += R[+g[i]]; bits += '101';
+        const c = document.createElement('canvas'); const m = 2; c.width = (bits.length + 18) * m; c.height = 70; const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+        for (let i = 0; i < bits.length; i++) if (bits[i] === '1') x.fillRect((i + 9) * m, 4, m, 50);
+        x.font = '12px monospace'; x.textAlign = 'center'; x.fillText(g, c.width / 2, 67);
+        return c.toDataURL('image/png');
+      } catch (e) { return ''; }
+    };
+    const lerImagens = (ev) => {
+      const fs = Array.from(ev.target.files || []).filter((x) => /^image\//.test(x.type)); if (!fs.length) return;
+      fs.slice(0, 6).forEach((fl) => { const img = new Image(); const url = URL.createObjectURL(fl); img.onload = () => { const c = document.createElement('canvas'); const t = 400; const s = Math.min(t / img.width, t / img.height, 1); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); upd((d) => { if (d.imagens.length < 6) d.imagens.push(c.toDataURL('image/jpeg', 0.75)); }); }; img.src = url; });
+    };
+    const ms0 = this.movs();
+    const abaProd = st.abaProd || 'carac';
+    const gtinImg = PD ? codBarras(PD.gtin) : '', gtinTribImg = PD ? codBarras(PD.gtinTrib) : '';
+    const gtinDup = PD && so(PD.gtin) ? todos.some((x, j) => so(x.gtin) === so(PD.gtin) && !(f.modo === 'edit' && j === f.idx)) : false;
+    const pd = PD ? {
+      titulo: PD.nome || (f.modo === 'edit' ? 'Editar' : (PD.tipo === 'Serviço' ? 'Novo serviço' : 'Novo produto')), alterado: PD.alteradoEm ? 'Alterado em ' + PD.alteradoEm : '',
+      ehServico: PD.tipo === 'Serviço', ehProduto: PD.tipo !== 'Serviço',
+      nome: pc('nome'), cod: pc('cod'), formato: pc('formato'), tipo: pc('tipo'), preco: pc('preco'), unid: pc('unid'), condicao: pc('condicao'), linha: pc('linha'), linhas: linhasCompra,
+      ativoMarcado: PD.ativo !== false, ativoDesmarcado: PD.ativo === false, setAtivo: (e) => upd((d) => { d.ativo = e.target.checked; }), ativoTxt: PD.ativo === false ? 'Desativado' : 'Ativado',
+      capa: PD.imagens[0] || '', temCapa: !!PD.imagens[0], semCapa: !PD.imagens[0],
+      abas: (PD.tipo === 'Serviço' ? [['carac', 'Características'], ['img', 'Imagens'], ['trib', 'Tributação']] : [['carac', 'Características'], ['img', 'Imagens'], ['est', 'Estoque'], ['forn', 'Fornecedores'], ['trib', 'Tributação']]).map((a) => ({ label: a[1], pick: () => this.setState({ abaProd: a[0] }), style: 'background:none;border:0;border-bottom:3px solid ' + (abaProd === a[0] ? '#0E7C6B' : 'transparent') + ';padding:8px 4px;margin-right:18px;font-weight:700;font-size:14px;color:' + (abaProd === a[0] ? '#14212B' : '#5A6B78') + ';min-height:40px' })),
+      aCarac: abaProd === 'carac', aImg: abaProd === 'img', aEst: abaProd === 'est' && PD.tipo !== 'Serviço', aForn: abaProd === 'forn' && PD.tipo !== 'Serviço', aTrib: abaProd === 'trib',
+      marca: pc('marca'), producao: pc('producao'), validade: pc('validade'), freteGratis: pc('freteGratis'), pesoLiq: pc('pesoLiq'), pesoBruto: pc('pesoBruto'), largura: pc('largura'), altura: pc('altura'), profundidade: pc('profundidade'), volumes: pc('volumes'), itensCaixa: pc('itensCaixa'), unMedida: pc('unMedida'),
+      gtin: pc('gtin'), gtinTrib: pc('gtinTrib'), gtinImg, temGtinImg: !!gtinImg, gtinTribImg, temGtinTribImg: !!gtinTribImg,
+      gtinAviso: PD.gtin && !eanOk(PD.gtin) ? 'GTIN/EAN inválido: confira o dígito verificador.' : gtinDup ? 'Já existe um produto com esse GTIN.' : '', temGtinAviso: !!((PD.gtin && !eanOk(PD.gtin)) || gtinDup),
+      dun: PD.dun.map((x, i) => ({ cod: { v: x.cod, set: (e) => upd((d) => { d.dun[i].cod = e.target.value; }) }, qtd: { v: x.qtd, set: (e) => upd((d) => { d.dun[i].qtd = e.target.value; }) }, tirar: () => upd((d) => { d.dun.splice(i, 1); }) })),
+      addDun: () => upd((d) => { d.dun.push({ cod: '', qtd: '' }); }),
+      listas: PD.listas.map((x, i) => ({ nome: { v: x.nome, set: (e) => upd((d) => { d.listas[i].nome = e.target.value; }) }, preco: { v: x.preco, set: (e) => upd((d) => { d.listas[i].preco = e.target.value; }) }, tirar: () => upd((d) => { d.listas.splice(i, 1); }) })),
+      temListas: PD.listas.length > 0, addLista: () => upd((d) => { d.listas.push({ nome: d.listas.length ? '' : 'Atacado', preco: '' }); }),
+      descCurta: pc('descCurta'), descCompl: pc('descCompl'), contaCurta: String((PD.descCurta || '').length) + ' caracteres', contaCompl: String((PD.descCompl || '').length) + ' caracteres',
+      link: pc('link'), video: pc('video'), obs: pc('obs'),
+      tags: PD.tags.map((t, i) => ({ t, tirar: () => upd((d) => { d.tags.splice(i, 1); }) })), novaTag: st.novaTag || '', setNovaTag: (e) => this.setState({ novaTag: e.target.value }),
+      addTag: () => { const t = String(st.novaTag || '').trim(); if (!t) return; upd((d) => { if (d.tags.indexOf(t) < 0) d.tags.push(t); }); this.setState({ novaTag: '' }); },
+      teclaTag: (e) => { if (e.key === 'Enter') { e.preventDefault(); const t = String(e.target.value || '').trim(); if (t) { upd((d) => { if (d.tags.indexOf(t) < 0) d.tags.push(t); }); this.setState({ novaTag: '' }); } } },
+      categoria: pc('categoria'), categorias: this.db('catprod_' + eid, ['Móveis', 'Matéria-prima', 'Acabamento', 'Serviços']),
+      novaCat: st.novaCat || '', setNovaCat: (e) => this.setState({ novaCat: e.target.value }),
+      addCat: () => { const c = String(st.novaCat || '').trim(); if (!c) return; const l = this.db('catprod_' + eid, ['Móveis', 'Matéria-prima', 'Acabamento', 'Serviços']); if (l.indexOf(c) < 0) this.dbSet('catprod_' + eid, l.concat([c])); upd((d) => { d.categoria = c; }); this.setState({ novaCat: '' }); },
+      imagens: PD.imagens.map((src, i) => ({ src, principal: i === 0, outra: i > 0, tirar: () => upd((d) => { d.imagens.splice(i, 1); }), capa: () => upd((d) => { const x = d.imagens.splice(i, 1)[0]; d.imagens.unshift(x); }) })),
+      temImagens: PD.imagens.length > 0, lerImagens, nImg: PD.imagens.length + ' de 6 imagens',
+      ctrlMarcado: !!PD.ctrl, ctrlDesmarcado: !PD.ctrl, setCtrl: (e) => upd((d) => { d.ctrl = e.target.checked; }),
+      ini: pc('ini'), min: pc('min'), max: pc('max'), localizacao: pc('localizacao'), crossdocking: pc('crossdocking'), custo: pc('custo'),
+      ehNovo: f.modo !== 'edit', saldoTxt: f.modo === 'edit' && PD.id ? String(this.saldo(Object.assign({}, PD, { ini: parseFloat(String(PD.ini).replace(',', '.')) || 0 }), ms0)).replace('.', ',') + ' ' + PD.unid : '—',
+      fornsOpts: forns.map((x) => x.nome),
+      pforn: PD.fornecedores.map((x, i) => ({ nome: { v: x.nome, set: (e) => upd((d) => { d.fornecedores[i].nome = e.target.value; }) }, cod: { v: x.cod, set: (e) => upd((d) => { d.fornecedores[i].cod = e.target.value; }) }, preco: { v: x.preco, set: (e) => upd((d) => { d.fornecedores[i].preco = e.target.value; }) }, padrao: !!x.padrao, naoPadrao: !x.padrao, setPadrao: () => upd((d) => { d.fornecedores.forEach((y, j) => { y.padrao = j === i; }); }), tirar: () => upd((d) => { d.fornecedores.splice(i, 1); }) })),
+      temPforn: PD.fornecedores.length > 0, addPforn: () => upd((d) => { d.fornecedores.push({ nome: forns[0] ? forns[0].nome : '', cod: '', preco: '', padrao: d.fornecedores.length === 0 }); }),
+      origem: pc('origem'), origens: ORIGENS, ncm: pc('ncm'), cest: pc('cest'), tipoItem: pc('tipoItem'), tiposItem: TIPOS_ITEM, pTrib: pc('pTrib'), grupo: pc('grupo'),
+      bcSTRet: pc('bcSTRet'), vSTRet: pc('vSTRet'), vICMSSubst: pc('vICMSSubst'), exTipi: pc('exTipi'), pisFixo: pc('pisFixo'), cofinsFixo: pc('cofinsFixo'), cClassTrib: pc('cClassTrib'), infAdic: pc('infAdic'),
+      lc116: pc('lc116'), cTribNac: pc('cTribNac'), nbs: pc('nbs'), aliqISS: pc('aliqISS'), issRetido: pc('issRetido'),
+      linkNcm: 'https://portalunico.siscomex.gov.br/classif/#/sumario?perfil=publico'
+    } : {};
+    const salvarProd = () => {
+      const d = JSON.parse(JSON.stringify(this.state.form.d));
+      const N = (x) => { const s2 = String(x == null ? '' : x).trim(); if (!s2) return 0; if (s2.indexOf(',') < 0 && /^\d+\.\d+$/.test(s2)) return parseFloat(s2); return parseFloat(s2.replace(/\./g, '').replace(',', '.')) || 0; };
+      if (!String(d.nome).trim()) return this.setState({ erro: 'Preencha o nome.' });
+      if (!(N(d.preco) > 0)) return this.setState({ erro: 'Informe o preço de venda.' });
+      if (d.tipo === 'Produto') {
+        const n = so(d.ncm); if (n.length !== 8) return this.setState({ erro: 'Na aba Tributação: o NCM tem 8 números (ex.: 9403.60.00). É obrigatório para NF-e e NFC-e.', abaProd: 'trib' });
+        d.ncm = n.slice(0, 4) + '.' + n.slice(4, 6) + '.' + n.slice(6);
+        if (d.cest && so(d.cest).length !== 7) return this.setState({ erro: 'Na aba Tributação: o CEST tem 7 números.', abaProd: 'trib' });
+        if (d.gtin && !eanOk(d.gtin)) return this.setState({ erro: 'GTIN/EAN inválido. Deixe em branco se o produto não tem código de barras.', abaProd: 'carac' });
+        if (d.gtinTrib && !eanOk(d.gtinTrib)) return this.setState({ erro: 'GTIN/EAN tributário inválido.', abaProd: 'carac' });
+        if (gtinDup) return this.setState({ erro: 'Já existe um produto com esse GTIN.', abaProd: 'carac' });
+      } else {
+        if (!/^\d{1,2}\.\d{2}$/.test(String(d.lc116 || '').trim())) return this.setState({ erro: 'Na aba Tributação: informe o código do serviço da LC 116 (ex.: 14.06).', abaProd: 'trib' });
+        if (d.cTribNac && so(d.cTribNac).length !== 6) return this.setState({ erro: 'Na aba Tributação: o código de tributação nacional tem 6 números.', abaProd: 'trib' });
+        d.ctrl = false; d.unid = d.unid || 'SV';
+      }
+      ['preco', 'custo', 'ini', 'min', 'max'].forEach((k) => { d[k] = N(d[k]); });
+      d.nome = d.nome.trim(); d.alteradoEm = new Date().toLocaleString('pt-BR');
+      const l = this.produtos().slice();
+      if (d.cod && l.some((x, j) => x.cod === d.cod && !(f.modo === 'edit' && j === f.idx))) return this.setState({ erro: 'Já existe um item com o código ' + d.cod + '.' });
+      if (f.modo === 'edit') { d.id = l[f.idx].id; l[f.idx] = d; } else { d.id = 'p' + Date.now(); l.unshift(d); }
+      this.dbSet('produtos_' + eid, l);
+      this.setState({ form: null, erro: '', msg: (f.modo === 'edit' ? 'Alterações salvas: ' : 'Cadastrado: ') + d.nome + '.' });
+    };
     const salvar = () => {
+      if (ehPessoaAba) return salvarPessoa();
+      if (ehProdAba) return salvarProd();
       const d = Object.assign({}, f.d);
       const aba = st.aba;
       if (!String(d.nome || '').trim()) return this.setState({ erro: 'Preencha a descrição / nome.' });
@@ -543,8 +1102,8 @@ class Component extends DCLogic {
       linhasProd, linhasPessoa, linhasPag,
       vazio: (ehPag ? linhasPag.length : ehPessoa ? linhasPessoa.length : linhasProd.length) === 0, vazioTxt: ABAS[st.aba].vazio,
       btnEditar: btn(false), btnExcluir: btn(false), btnPerigo, btnNao: btn(false),
-      novo: () => this.setState({ form: { modo: 'novo', d: Object.assign({}, novoVazio[st.aba]) }, erro: '', msg: '', excluir: null }),
-      formAberto: !!f, formTitulo: f ? (f.modo === 'edit' ? 'Editar: ' + (f.d.nome || '') : ABAS[st.aba].novo.replace('+ ', '')) : '',
+      novo: () => this.setState({ form: { modo: 'novo', d: ehPessoaAba ? pessoaVazia(st.aba) : (st.aba === 'prod' || st.aba === 'serv') ? prodVazio(st.aba) : Object.assign({}, novoVazio[st.aba]), dono: 'Carlos Mendes' }, abaEnd: 'geral', abaProd: 'carac', erro: '', aviso: '', msg: '', excluir: null }),
+      formAberto: !!f && st.aba === 'pag', pessoaAberta: !!f && ehPessoaAba, pf: pform, prodAberto: !!f && (st.aba === 'prod' || st.aba === 'serv'), pd, formTitulo: f ? (f.modo === 'edit' ? 'Editar: ' + (f.d.nome || '') : ABAS[st.aba].novo.replace('+ ', '')) : '',
       campos, salvar, cancelar: () => this.setState({ form: null, erro: '' }),
       erro: st.erro, temErro: !!st.erro, msg: st.msg, temMsg: !!st.msg, fecharMsg: () => this.setState({ msg: '' }),
       dicaProd: ehProd, dicaServ: ehServ, dicaPag: ehPag

@@ -450,7 +450,7 @@ class Component extends DCLogic {
     const cert = em && em.online && (em.empresas || []).find((c) => c.desbloqueado);
     if (!cert) return this.registrarNota(Object.assign({ simulada: true }, d));
     const prods = this.produtos();
-    const itens = d.itens.map((i) => { const p = prods.find((x) => x.id === i.id) || {}; return { id: p.cod || i.id, nome: i.nome, ncm: p.ncm || '', unid: p.unid || 'UN', qtd: i.qtd, preco: Math.round(i.preco * (1 - (Number(d.desconto) || 0) / 100) * 100) / 100 }; });
+    const itens = d.itens.map((i) => { const p = prods.find((x) => x.id === i.id) || {}; return { id: p.cod || i.id, nome: i.nome, ncm: p.ncm || '', cest: p.cest || '', gtin: p.gtin || '', gtinTrib: p.gtinTrib || '', orig: String(p.origem || '0').charAt(0), unid: p.unid || 'UN', qtd: i.qtd, preco: Math.round(i.preco * (1 - (Number(d.desconto) || 0) / 100) * 100) / 100 }; });
     this.setState({ enviando: true, msg: 'Enviando a NF-e para a SEFAZ (homologação)…' });
     let r;
     try { r = await this.emissorReq('/nfe/emitir', { cnpj: cert.cnpj, destinatario: d.dest, itens, tPag: d.tPag || '', xPag: d.pag || '' }); }

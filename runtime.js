@@ -42,7 +42,7 @@ const DC = {
         n.removeAttribute(a.name);
         const ev = a.name.slice(2).toLowerCase();
         if (typeof fn !== 'function') continue;
-        if (ev === 'change' && n.tagName === 'INPUT' && n.type !== 'checkbox' && n.type !== 'radio') {
+        if (ev === 'change' && ((n.tagName === 'INPUT' && n.type !== 'checkbox' && n.type !== 'radio' && n.type !== 'file') || n.tagName === 'TEXTAREA')) {
           n.addEventListener('input', fn);
         } else n.addEventListener(ev, fn);
         continue;
