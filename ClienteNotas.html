@@ -66,7 +66,7 @@ h1{letter-spacing:-.02em}
         <h1 style="margin:0;font-size:26px">Notas fiscais</h1>
         <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">NF-e, NFC-e, NFS-e (padrão nacional), CT-e e MDF-e, já com IBS e CBS da reforma tributária.</p>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="{{ambStyle}}">{{ambTxt}}</span><span style="{{certStyle}}">{{certTxt}}</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="{{emissorStyle}}">{{emissorTxt}}</span><span style="{{ambStyle}}">{{ambTxt}}</span><span style="{{certStyle}}">{{certTxt}}</span></div>
     </div>
     <div role="group" aria-label="Seção de notas" style="display:flex;flex-wrap:wrap;align-self:flex-start;background:#E9EDF0;border-radius:10px;padding:4px;gap:4px">
       <template data-for="abas" data-as="t"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></template>
@@ -88,6 +88,7 @@ h1{letter-spacing:-.02em}
           <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
             <h2 style="margin:0;font-size:18px">{{det.titulo}}</h2><span style="{{det.statusStyle}}">{{det.status}}</span>
           </div>
+          <div style="{{det.realStyle}}">{{det.realTxt}}</div>
           <template data-if="det.temMotivo"><div role="alert" style="background:#FDECEA;border:1px solid #F5C2BD;color:#9B1C1C;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600">{{det.motivo}}</div></template>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;font-size:14px">
             <div><div style="font-size:12px;color:#5A6B78">Destinatário / tomador</div><div style="font-weight:600">{{det.dest}}</div></div>
@@ -108,6 +109,7 @@ h1{letter-spacing:-.02em}
           <template data-if="det.temEventos">
             <div style="display:flex;flex-direction:column;gap:4px;font-size:13px"><strong>Eventos</strong><template data-for="det.eventos" data-as="e"><div>{{e.txt}}</div></template></div>
           </template>
+          <template data-if="det.realSemEvento"><div style="font-size:13px;color:#5A6B78">Cancelamento e carta de correção de nota real são eventos enviados à SEFAZ: entram na próxima etapa do emissor.</div></template>
           <template data-if="det.naoCancela"><div style="font-size:13px;color:#5A6B78">{{det.prazoMsg}}</div></template>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <button onClick="{{det.xml}}" style="background:#fff;border:1px solid #CBD4DB;border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px;min-height:42px">Baixar XML</button>
@@ -373,6 +375,14 @@ class Component extends DCLogic {
   }
   baixasTodas() { return this.db('baixas_' + this.empresaId(), { b1: [{ data: '26/11/2026', v: 1250, forma: 'Boleto', conta: 'Banco Exemplo · ag. 0001', inicial: true }] }); }
   contaRest(c, bx) { const l = bx[c.id] || (c.pagoInicial ? [{ v: c.v }] : []); return Math.round((c.v - l.reduce((a, b) => a + b.v, 0)) * 100) / 100; }
+  emissorReq(caminho, corpo, ms) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), ms || 90000) : null;
+    const op = corpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {};
+    if (ctl) op.signal = ctl.signal;
+    return fetch('http://127.0.0.1:8787' + caminho, op).then((r) => r.json()).finally(() => { if (t) clearTimeout(t); });
+  }
+  emissorStatus() { return this.emissorReq('/status', null, 2500).then((r) => Object.assign({ online: true }, r)).catch(() => ({ online: false, empresas: [] })); }
   empresaId() { if (true) return 'ipe'; if (this.state.__emp) return this.state.__emp; try { return localStorage.getItem('vincula_empresa') || 'ipe'; } catch (e) { return 'ipe'; } }
   empresa() { const id = this.empresaId(); return this.lista().find((x) => x.id === id) || this.lista()[0]; }
   selecionar(id) { try { localStorage.setItem('vincula_empresa', id); } catch (e) {} }
@@ -391,7 +401,26 @@ class Component extends DCLogic {
     this.state = { aba, filtro: 'Todas', busca: '', sel: null, acao: null, just: '', erro: '', msg: '', cfg: null,
       av: { modelo: 'NF-e', cliente: '', prod: '', qtd: '1', itens: [] },
       ct: { rem: '', dest: '', frete: '', nfe: '', ufIni: '', ufFim: '' },
-      md: { ufIni: '', ufFim: '', placa: '', motorista: '', cpf: '', nfe: '' } };
+      md: { ufIni: '', ufFim: '', placa: '', motorista: '', cpf: '', nfe: '' }, emissor: null, enviando: false };
+    setTimeout(() => this.emissorStatus().then((e) => this.setState({ emissor: e })), 0);
+  }
+  // Emite NF-e de verdade (homologação) pelo Vincula Emissor; sem ele, simula.
+  async emitirNFeReal(d) {
+    const em = this.state.emissor;
+    const cert = em && em.online && (em.empresas || []).find((c) => c.desbloqueado);
+    if (!cert) return this.registrarNota(Object.assign({ simulada: true }, d));
+    const prods = this.produtos();
+    const itens = d.itens.map((i) => { const p = prods.find((x) => x.id === i.id) || {}; return { id: p.cod || i.id, nome: i.nome, ncm: p.ncm || '', unid: p.unid || 'UN', qtd: i.qtd, preco: Math.round(i.preco * (1 - (Number(d.desconto) || 0) / 100) * 100) / 100 }; });
+    this.setState({ enviando: true, msg: 'Enviando a NF-e para a SEFAZ (homologação)…' });
+    let r;
+    try { r = await this.emissorReq('/nfe/emitir', { cnpj: cert.cnpj, destinatario: d.dest, itens }); }
+    catch (e) { r = { ok: false, erro: 'Sem resposta do Vincula Emissor (verifique se a janela dele está aberta).' }; }
+    this.setState({ enviando: false });
+    if (!r.ok) { this.setState({ erro: '', msg: 'Não enviada: ' + r.erro }); return null; }
+    const n = this.montarNota(Object.assign({}, d, { numero: r.numero }));
+    Object.assign(n, { id: 'nNF-e' + r.chave, chave: r.chave, protocolo: r.protocolo || '', status: r.autorizada ? 'Autorizada' : 'Rejeitada', motivo: r.autorizada ? '' : 'SEFAZ ' + r.cStat + ': ' + r.xMotivo, real: true, retorno: r.cStat + ' - ' + r.xMotivo, xmlReal: r.xml || '', emitenteReal: r.emitente, avisoReal: r.aviso || '', ambiente: 'Homologação' });
+    this.dbSet('notas_' + this.empresa().id, [n].concat(this.notas()));
+    return n;
   }
   _rv() {
     const st = this.state;
@@ -410,11 +439,12 @@ class Component extends DCLogic {
     const btnF = 'background:#0B2239;color:#fff;border:1px solid #0B2239;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;min-height:42px';
     const badge = (s) => 'display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;' + ({ Autorizada: 'background:#E6F4F1;color:#0A5F52', Rejeitada: 'background:#FDECEA;color:#9B1C1C', Cancelada: 'background:#E9EDF0;color:#3D4D59', Encerrado: 'background:#E9EDF0;color:#3D4D59' }[s] || 'background:#FFF3E0;color:#7A3E06');
     const prazoH = { 'NF-e': 24, 'NFC-e': 0.5, 'CT-e': 168, 'NFS-e': 24 * 30, 'MDF-e': 24 };
-    const podeCancelar = (n) => n.status === 'Autorizada' && !n.antiga && (Date.now() - (n.criadaEm || 0)) / 3600000 <= (prazoH[n.modelo] || 24);
+    const podeCancelar = (n) => n.status === 'Autorizada' && !n.antiga && !n.real && (Date.now() - (n.criadaEm || 0)) / 3600000 <= (prazoH[n.modelo] || 24);
     const prazoTxt = (n) => ({ 'NF-e': 'até 24 horas', 'NFC-e': 'até 30 minutos', 'CT-e': 'até 7 dias', 'NFS-e': 'conforme o município', 'MDF-e': 'até 24 horas, se não encerrado' }[n.modelo]);
 
     // ---------- XML de demonstração ----------
     const baixarXml = (n) => {
+      if (n.xmlReal) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([n.xmlReal], { type: 'application/xml' })); a.download = 'NFe' + n.chave + '-procNFe.xml'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); } catch (x) {} return; }
       const c = n.calc || { linhas: [], t: {} };
       const tpAmb = n.ambiente === 'Produção' ? '1' : '2';
       const itensXml = c.linhas.map((l, i) => '    <det nItem="' + (i + 1) + '"><prod><xProd>' + esc(l.nome) + '</xProd><NCM>' + esc(String(l.ncm || '').replace(/\D/g, '')) + '</NCM><CFOP>' + esc(l.cfop || '') + '</CFOP><qCom>' + l.qtd + '</qCom><vUnCom>' + Number(l.preco).toFixed(2) + '</vUnCom><vProd>' + Number(l.total).toFixed(2) + '</vProd></prod><imposto><ICMS>' + esc(l.cst || '') + '</ICMS><IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><vBC>' + Number(l.total).toFixed(2) + '</vBC><gIBSUF><pIBSUF>0.10</pIBSUF><vIBSUF>' + Number(l.ibs || 0).toFixed(2) + '</vIBSUF></gIBSUF><gCBS><pCBS>0.90</pCBS><vCBS>' + Number(l.cbs || 0).toFixed(2) + '</vCBS></gCBS></IBSCBS></imposto></det>').join('\n');
@@ -428,7 +458,7 @@ class Component extends DCLogic {
     const vis = notas.filter((n) => (st.filtro === 'Todas' || n.modelo === st.filtro) && (!b || norm(n.modelo + ' ' + n.numero + ' ' + (n.dest ? n.dest.nome : '') + ' ' + n.chave + ' ' + (n.origem || '')).indexOf(b) >= 0));
     const linhas = vis.map((n) => ({
       modelo: n.modelo, num: n.numero + ' / ' + n.serie, data: n.data + ' ' + n.hora, dest: n.dest ? n.dest.nome : '—', valor: fmt(n.valor),
-      status: n.status, statusStyle: badge(n.status), amb: n.ambiente === 'Homologação' ? 'Homologação' : '',
+      status: n.status, statusStyle: badge(n.status), amb: n.real ? 'SEFAZ real · homologação' : (n.simulada ? 'Simulada' : (n.ambiente === 'Homologação' ? 'Homologação' : '')),
       ver: () => this.setState({ sel: st.sel === n.id ? null : n.id, acao: null, erro: '', just: '' }),
       verTxt: st.sel === n.id ? 'Fechar' : 'Detalhes', btn,
       rowStyle: st.sel === n.id ? 'background:#ECF7F4' : (n.status === 'Rejeitada' ? 'background:#FFF8F7' : '')
@@ -441,7 +471,9 @@ class Component extends DCLogic {
         titulo: n.modelo + ' nº ' + n.numero + ' · série ' + n.serie, status: n.status, statusStyle: badge(n.status),
         chave: String(n.chave).replace(/(\d{4})/g, '$1 ').trim(), protocolo: n.protocolo || '—', amb: n.ambiente,
         dest: n.dest ? n.dest.nome + (n.dest.doc ? ' · ' + n.dest.doc : '') + (n.dest.cidade ? ' · ' + n.dest.cidade : '') : '—',
-        origem: n.origem || '—', motivo: n.motivo || '', temMotivo: n.status === 'Rejeitada' && !!n.motivo,
+        origem: n.origem || '—', motivo: n.motivo || '',
+        realTxt: n.real ? 'Enviada de verdade à SEFAZ em homologação (sem valor fiscal). Retorno: ' + n.retorno + (n.emitenteReal ? ' · emitente ' + n.emitenteReal : '') + (n.avisoReal ? ' · ' + n.avisoReal : '') : 'Nota simulada no protótipo: não foi enviada à SEFAZ.',
+        realStyle: 'font-size:13px;font-weight:700;padding:10px 12px;border-radius:8px;' + (n.real ? 'background:#E6F4F1;color:#0A5F52' : 'background:#F3F6F9;color:#3D4D59'), temMotivo: n.status === 'Rejeitada' && !!n.motivo,
         itens: c.linhas.map((l) => ({ nome: l.nome, cod: l.servico ? 'LC 116: ' + (l.lc116 || '—') : 'NCM ' + (l.ncm || '—'), fiscal: l.servico ? 'ISS ' + (l.issTxt || '—') : (l.cfop ? 'CFOP ' + l.cfop + ' · ' + l.cst : ''), qtd: l.qtd, total: fmt(l.total) })),
         temItens: c.linhas.length > 0,
         trib: [['ICMS', c.t.icms], ['PIS', c.t.pis], ['COFINS', c.t.cofins], ['ISS', c.t.iss], ['CBS (0,9%)', c.t.cbs], ['IBS (0,1%)', c.t.ibs]].filter((x) => x[1] > 0).map((x) => ({ nome: x[0], valor: fmt(x[1]) })),
@@ -451,7 +483,8 @@ class Component extends DCLogic {
         eventos: ev, temEventos: ev.length > 0,
         podeCancelar: podeCancelar(n), naoCancela: n.status === 'Autorizada' && !podeCancelar(n) && n.modelo !== 'MDF-e',
         prazoMsg: 'Prazo de cancelamento da ' + n.modelo + ': ' + prazoTxt(n) + '. ' + (n.antiga ? 'Esta nota já passou do prazo.' : 'Prazo encerrado.'),
-        podeCce: n.status === 'Autorizada' && (n.modelo === 'NF-e' || n.modelo === 'CT-e'),
+        podeCce: n.status === 'Autorizada' && !n.real && (n.modelo === 'NF-e' || n.modelo === 'CT-e'),
+        realSemEvento: n.real && n.status === 'Autorizada',
         podeReenviar: n.status === 'Rejeitada',
         podeEncerrar: n.modelo === 'MDF-e' && n.status === 'Autorizada',
         temDanfe: n.modelo === 'NF-e' && n.status !== 'Rejeitada',
@@ -504,9 +537,11 @@ class Component extends DCLogic {
       const temNFe = autorizadas.some((x) => x.origem === v.num && x.modelo === 'NF-e');
       const temNFSe = autorizadas.some((x) => x.origem === v.num && x.modelo === 'NFS-e');
       const cli = acharPessoa(v.cliente) || { nome: v.cliente, doc: '', cidade: '' };
-      const emitir = (modelo, lista) => () => {
-        const nota = this.registrarNota({ modelo, origem: v.num, dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: lista, desconto: v.desconto || 0 });
-        this.setState({ aba: 'lista', sel: nota.id, filtro: 'Todas', msg: nota.status === 'Autorizada' ? modelo + ' nº ' + nota.numero + ' autorizada (' + nota.ambiente.toLowerCase() + ').' : modelo + ' rejeitada: ' + nota.motivo });
+      const emitir = (modelo, lista) => async () => {
+        const dados = { modelo, origem: v.num, dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: lista, desconto: v.desconto || 0 };
+        const nota = modelo === 'NF-e' ? await this.emitirNFeReal(dados) : this.registrarNota(dados);
+        if (!nota) return;
+        this.setState({ aba: 'lista', sel: nota.id, filtro: 'Todas', msg: (nota.status === 'Autorizada' ? modelo + ' nº ' + nota.numero + ' autorizada' : modelo + ' rejeitada: ' + nota.motivo) + (nota.real ? ' · retorno real da SEFAZ (homologação).' : ' · simulada (Vincula Emissor fechado).') });
       };
       return { num: v.num, cliente: v.cliente, data: v.data, total: v.total, itens: v.itens,
         nfe: ip.length > 0 && !temNFe, nfse: is.length > 0 && !temNFSe, emitirNFe: emitir('NF-e', ip), emitirNFSe: emitir('NFS-e', is), btnF };
@@ -521,12 +556,14 @@ class Component extends DCLogic {
       if (!p || !(q > 0)) return this.setState({ erro: 'Escolha o item e a quantidade.' });
       this.setState({ av: Object.assign({}, av, { itens: av.itens.concat([{ id: p.id, nome: p.nome, qtd: q, preco: p.preco }]), qtd: '1' }), erro: '' });
     };
-    const avEmitir = () => {
+    const avEmitir = async () => {
       const cli = acharPessoa(av.cliente || (clientes[0] && clientes[0].nome));
       if (!av.itens.length) return this.setState({ erro: 'Adicione pelo menos um item.' });
-      const nota = this.registrarNota({ modelo: av.modelo, origem: 'Nota avulsa', dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: av.itens });
+      const dadosAv = { modelo: av.modelo, origem: 'Nota avulsa', dest: { nome: cli.nome, doc: cli.doc, cidade: cli.cidade }, itens: av.itens };
+      const nota = av.modelo === 'NF-e' ? await this.emitirNFeReal(dadosAv) : this.registrarNota(dadosAv);
+      if (!nota) return;
       if (av.modelo === 'NF-e' && nota.status === 'Autorizada') this.addMovs(av.itens.filter((i) => { const p = prods.find((x) => x.id === i.id); return p && p.ctrl; }).map((i, k) => ({ id: 'a' + Date.now() + k, data: nota.data, prod: i.id, q: -i.qtd, tipo: 'Saída', motivo: 'NF-e avulsa', doc: 'NF-e nº ' + nota.numero, venda: 'NF-e nº ' + nota.numero })));
-      this.setState({ av: Object.assign({}, av, { itens: [] }), aba: 'lista', sel: nota.id, filtro: 'Todas', msg: nota.status === 'Autorizada' ? av.modelo + ' nº ' + nota.numero + ' autorizada.' : av.modelo + ' rejeitada: ' + nota.motivo });
+      this.setState({ av: Object.assign({}, av, { itens: [] }), aba: 'lista', sel: nota.id, filtro: 'Todas', msg: (nota.status === 'Autorizada' ? av.modelo + ' nº ' + nota.numero + ' autorizada' : av.modelo + ' rejeitada: ' + nota.motivo) + (nota.real ? ' · retorno real da SEFAZ (homologação).' : (nota.status === 'Autorizada' ? '.' : '')) });
     };
     // CT-e
     const ct = st.ct; const setCt = (k) => (e) => this.setState({ ct: Object.assign({}, this.state.ct, { [k]: e.target.value }), erro: '' });
@@ -569,6 +606,9 @@ class Component extends DCLogic {
     return {
       abas: [['lista', 'Notas emitidas'], ['emitir', 'Emitir'], ['config', 'Configuração fiscal']].map((a) => ({ label: a[1], style: seg(st.aba === a[0]), pick: () => { try { history.replaceState(null, '', '#' + a[0]); } catch (x) {} this.setState({ aba: a[0], erro: '', acao: null }); } })),
       abaLista: st.aba === 'lista', abaEmitir: st.aba === 'emitir', abaConfig: st.aba === 'config',
+      emissorTxt: !st.emissor ? 'Procurando o Vincula Emissor…' : (st.emissor.online && (st.emissor.empresas || []).some((c) => c.desbloqueado)) ? 'NF-e real via Vincula Emissor' : st.emissor.online ? 'Vincula Emissor aberto, certificado bloqueado' : 'Emissão simulada (Vincula Emissor fechado)',
+      emissorStyle: 'display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px;' + (st.emissor && st.emissor.online && (st.emissor.empresas || []).some((c) => c.desbloqueado) ? 'background:#0B2239;color:#fff' : 'background:#E9EDF0;color:#3D4D59'),
+      enviando: st.enviando,
       ambTxt: fz.ambiente === 'Produção' ? 'Produção' : 'Homologação (testes)', ambStyle: 'display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px;' + (fz.ambiente === 'Produção' ? 'background:#FDECEA;color:#9B1C1C' : 'background:#FFF3E0;color:#7A3E06'),
       certTxt: !fz.cert ? 'Sem certificado A1' : (diasCert < 0 ? 'Certificado vencido' : 'Certificado A1 válido até ' + fz.cert.validade + (diasCert <= 30 ? ' · vence em ' + diasCert + ' dias' : '')),
       certStyle: 'display:inline-block;padding:6px 12px;border-radius:999px;font-weight:700;font-size:12px;' + (!fz.cert || diasCert < 0 ? 'background:#FDECEA;color:#9B1C1C' : diasCert <= 30 ? 'background:#FFF3E0;color:#7A3E06' : 'background:#E6F4F1;color:#0A5F52'),
