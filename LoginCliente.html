@@ -21,7 +21,9 @@ input:focus,select:focus{outline:2px solid #0E7C6B;outline-offset:1px}
 .abas button[aria-selected=true]{background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)}
 .erro{background:#FDECEA;color:#9B1C1C;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
 .ok{background:#E6F4F1;color:#0A5F52;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.g2 label{min-width:0}
+.g2 input,.g2 select{width:100%}
 @media(max-width:480px){.g2{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style>
