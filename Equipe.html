@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Equipe Vincula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F3F6F9;color:#14212B}
+header{background:#1B1035;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+main{max-width:1060px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:18px}
+section,.card{background:#fff;border:1px solid #E4E9EE;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+h1{margin:0;font-size:22px}h2{margin:0;font-size:17px}
+p{margin:0;color:#5A6B78;font-size:14px;line-height:1.55}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4D59;font-weight:600}
+input,select{font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid #CBD4DB;border-radius:8px;min-height:44px;box-sizing:border-box;background:#fff;color:#14212B;width:100%}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid #6D28D9;outline-offset:1px}
+.bt{background:#6D28D9;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bt2{background:#fff;color:#14212B;border:1px solid #CBD4DB}.bt3{background:#fff;color:#9B1C1C;border:1px solid #F1C4C4}
+.bt:disabled{opacity:.6;cursor:wait}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.abas{display:flex;gap:4px;background:#E9EEF2;border-radius:10px;padding:4px;flex-wrap:wrap}
+.abas button{flex:1 1 140px;border:0;border-radius:8px;padding:10px;font:inherit;font-size:14px;font-weight:700;background:transparent;color:#5A6B78;cursor:pointer;min-height:42px}
+.abas button[aria-selected=true]{background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #EEF2F5;vertical-align:top}th{font-size:12px;color:#5A6B78;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#EEF2F5;color:#3D4D59}
+.msg{border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}.erro{background:#FDECEA;color:#9B1C1C}.ok{background:#E6F4F1;color:#0A5F52}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.met div{background:#fff;border:1px solid #E4E9EE;border-radius:12px;padding:14px}.met b{display:block;font-size:26px}.met span{font-size:12px;color:#5A6B78;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<!-- ================= ENTRADA ================= -->
+<div id="tela-login" hidden style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box;background:#1B1035">
+  <div style="width:100%;max-width:420px;background:#fff;border-radius:16px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+    <div><div style="font-weight:800;font-size:20px">🔒 Equipe Vincula</div><p style="margin-top:4px">Área restrita da equipe de suporte.</p></div>
+    <div id="msg-l" class="msg" role="alert" hidden></div>
+    <form id="f-login" style="display:flex;flex-direction:column;gap:14px">
+      <label>E-mail<input id="l-email" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="l-senha" type="password" autocomplete="current-password" required></label>
+      <button class="bt" id="b-login">Entrar</button>
+    </form>
+    <form id="f-primeiro" hidden style="display:flex;flex-direction:column;gap:14px">
+      <p><b>Primeiro acesso.</b> Crie o administrador da equipe. O código de instalação aparece na janela preta do servidor (INICIAR-SERVIDOR.bat).</p>
+      <label>Código de instalação<input id="p-cod" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em" required></label>
+      <label>Seu nome<input id="p-nome" autocomplete="name" required></label>
+      <label>E-mail (será o login)<input id="p-email" type="email" autocomplete="username" required></label>
+      <label>Senha (mínimo 6 caracteres)<input id="p-senha" type="password" autocomplete="new-password" minlength="6" required></label>
+      <button class="bt" id="b-primeiro">Criar administrador e entrar</button>
+    </form>
+    <details style="font-size:13px;color:#5A6B78"><summary style="cursor:pointer">Endereço do servidor</summary>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="servidor" aria-label="Endereço do servidor"><button type="button" class="bt bt2" id="b-serv" style="width:auto">Salvar</button></div></details>
+  </div>
+</div>
+
+<!-- ================= ÁREA DA EQUIPE ================= -->
+<div id="tela-area" hidden>
+  <header>
+    <div style="font-weight:800;font-size:17px">🔒 Equipe Vincula</div>
+    <span class="tag" style="background:#3B2A66;color:#E9DDFF" id="funcao"></span>
+    <div style="margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="quem" style="font-size:13px;color:#D8CCF5"></span><button class="bt bt2" id="b-sair" style="min-height:36px;padding:7px 12px">Sair</button></div>
+  </header>
+  <main>
+    <div id="msg" class="msg" role="alert" hidden></div>
+    <div class="abas" role="tablist">
+      <button role="tab" id="a-painel" aria-selected="true">Painel</button>
+      <button role="tab" id="a-equipe" aria-selected="false">Equipe de suporte</button>
+      <button role="tab" id="a-contas" aria-selected="false">Contas de clientes</button>
+      <button role="tab" id="a-senha" aria-selected="false">Minha senha</button>
+    </div>
+
+    <div id="p-painel" style="display:flex;flex-direction:column;gap:18px">
+      <div class="met" id="metricas"></div>
+      <section><h2>Atendimento</h2><p>Fila de chamados de todos os clientes, respostas, acesso às contas (quando o cliente ativa o usuário de suporte), canais e respostas prontas.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="bt" href="Suporte.html">Abrir a fila de chamados</a></div></section>
+    </div>
+
+    <section id="p-equipe" hidden>
+      <h2>Equipe de suporte</h2>
+      <p>Quem está aqui entra nesta área e atende os chamados. Administradores também cadastram e removem pessoas.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Função</th><th></th></tr></thead><tbody id="membros"></tbody></table></div>
+      <div id="novo-membro" style="display:flex;flex-direction:column;gap:12px">
+        <h2>Cadastrar pessoa no suporte</h2>
+        <div class="grade">
+          <label>Nome<input id="m-nome"></label>
+          <label>E-mail (login)<input id="m-email" type="email"></label>
+          <label>Senha provisória<input id="m-senha" type="text" minlength="6"></label>
+          <label>Função<select id="m-papel"><option value="suporte">Suporte (atende chamados)</option><option value="admin_vincula">Administrador (atende e cadastra a equipe)</option></select></label>
+          <div><button class="bt" id="b-membro">Cadastrar</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-contas" hidden>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="flex:1">Contas de clientes</h2><input id="c-busca" type="search" placeholder="Buscar por nome ou e-mail" style="max-width:280px" aria-label="Buscar contas"></div>
+      <p>Escritórios de contabilidade e empresas que usam o Vincula. Daqui não dá para ver dados das contas: para entrar, o cliente precisa ativar o usuário de suporte num chamado.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Conta</th><th>Tipo</th><th>Responsável</th><th>Logins</th><th>Empresas</th><th>Chamados abertos</th><th>Criada</th><th>Último uso</th></tr></thead><tbody id="contas"></tbody></table></div>
+    </section>
+
+    <section id="p-senha" hidden>
+      <h2>Trocar minha senha</h2>
+      <div class="grade"><label>Senha atual<input id="s-atual" type="password"></label><label>Nova senha<input id="s-nova" type="password" minlength="6"></label><div><button class="bt bt2" id="b-senha">Trocar senha</button></div></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var LS = localStorage, $ = function (id) { return document.getElementById(id); };
+  var serv = function () { return (LS.getItem('vincula_servidor') || 'http://127.0.0.1:8787').replace(/\/+$/, ''); };
+  var S = null; try { S = JSON.parse(LS.getItem('vincula_sessao') || 'null'); } catch (e) {}
+  var U = null;
+  $('servidor').value = serv();
+  $('b-serv').onclick = function () { var v = $('servidor').value.trim(); if (v) LS.setItem('vincula_servidor', v); else LS.removeItem('vincula_servidor'); location.reload(); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function data(t) { return t ? new Date(t * 1000).toLocaleDateString('pt-BR') : '—'; }
+  function msg(id, t, ok) { var m = $(id); m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); m.textContent = t || ''; }
+  function api(m, c, b) {
+    var h = {}; if (b) h['Content-Type'] = 'application/json'; if (S && S.token) h.Authorization = 'Bearer ' + S.token;
+    return fetch(serv() + c, { method: m, headers: h, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'Sem resposta do servidor do Vincula (' + serv() + ').' }; });
+  }
+  function telaLogin() {
+    $('tela-area').hidden = true; $('tela-login').hidden = false;
+    api('GET', '/equipe/estado').then(function (r) { if (r.ok && !r.temEquipe) { $('f-login').hidden = true; $('f-primeiro').hidden = false; } else if (!r.ok) msg('msg-l', r.erro); });
+  }
+  function entrou(r) { S = { token: r.token, usuario: r.usuario }; LS.setItem('vincula_sessao', JSON.stringify(S)); iniciar(); }
+  $('f-login').onsubmit = function (e) {
+    e.preventDefault(); $('b-login').disabled = true;
+    api('POST', '/auth/login', { email: $('l-email').value, senha: $('l-senha').value }).then(function (r) {
+      $('b-login').disabled = false;
+      if (!r.ok) return msg('msg-l', r.erro);
+      if (!r.usuario.equipeVincula) { msg('msg-l', 'Este login não é da equipe Vincula.'); return; }
+      entrou(r);
+    });
+  };
+  $('f-primeiro').onsubmit = function (e) {
+    e.preventDefault(); $('b-primeiro').disabled = true;
+    api('POST', '/equipe/primeiro', { codigo: $('p-cod').value, nome: $('p-nome').value, email: $('p-email').value, senha: $('p-senha').value }).then(function (r) {
+      $('b-primeiro').disabled = false; if (!r.ok) return msg('msg-l', r.erro); entrou(r);
+    });
+  };
+  $('b-sair').onclick = function () { api('POST', '/auth/sair').then(function () { LS.removeItem('vincula_sessao'); S = null; location.reload(); }); };
+
+  function aba(n) { ['painel', 'equipe', 'contas', 'senha'].forEach(function (x) { $('a-' + x).setAttribute('aria-selected', x === n); $('p-' + x).hidden = x !== n; }); msg('msg', ''); if (n === 'equipe') membros(); if (n === 'contas') contas(); }
+  ['painel', 'equipe', 'contas', 'senha'].forEach(function (x) { $('a-' + x).onclick = function () { aba(x); }; });
+
+  function painel() {
+    api('GET', '/suporte?todos=1').then(function (r) {
+      var m = r.metricas || {}; var card = function (v, t, cor) { return '<div><b style="color:' + (cor || '#14212B') + '">' + (v == null ? '—' : v) + '</b><span>' + t + '</span></div>'; };
+      $('metricas').innerHTML = card(m.abertos, 'Chamados em andamento') + card(m.atrasados, 'Prazo estourado', m.atrasados ? '#B45309' : '') + card(m.aguardandoEquipe, 'Esperando a equipe') + card(m.ouvidoria, 'Ouvidoria', m.ouvidoria ? '#6B21A8' : '') + card(m.tempoResposta == null ? null : m.tempoResposta + ' h', 'Tempo médio da 1ª resposta') + card(m.satisfacao == null ? null : m.satisfacao + ' ★', 'Satisfação');
+    });
+  }
+  function membros() {
+    $('novo-membro').hidden = U.papel !== 'admin_vincula';
+    api('GET', '/equipe/membros').then(function (r) {
+      if (!r.ok) return msg('msg', r.erro);
+      var adm = U.papel === 'admin_vincula';
+      $('membros').innerHTML = r.membros.map(function (m) {
+        var eu = m.id === U.id;
+        return '<tr><td>' + esc(m.nome) + (eu ? ' <span class="tag">você</span>' : '') + '</td><td>' + esc(m.email) + '</td><td>' + esc(m.funcao) + '</td><td style="text-align:right;white-space:nowrap">' +
+          (adm && !eu ? '<button class="bt bt2" data-senha="' + m.id + '" data-nome="' + esc(m.nome) + '" style="min-height:36px;padding:7px 12px">Nova senha</button> <button class="bt bt3" data-rem="' + m.id + '" data-nome="' + esc(m.nome) + '" style="min-height:36px;padding:7px 12px">Remover</button>' : '') + '</td></tr>';
+      }).join('');
+    });
+  }
+  $('membros').onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rem) { if (!confirm('Remover ' + b.dataset.nome + ' da equipe de suporte? A pessoa não consegue mais entrar.')) return; api('DELETE', '/equipe/membros/' + b.dataset.rem).then(function (r) { if (!r.ok) return msg('msg', r.erro); msg('msg', 'Removido da equipe.', true); membros(); }); }
+    if (b.dataset.senha) { var s = prompt('Nova senha provisória para ' + b.dataset.nome + ' (mínimo 6 caracteres):'); if (!s) return; api('POST', '/equipe/membros/' + b.dataset.senha + '/senha', { senha: s }).then(function (r) { if (!r.ok) return msg('msg', r.erro); msg('msg', 'Senha trocada. Passe a senha nova para ' + b.dataset.nome + '.', true); }); }
+  };
+  $('b-membro').onclick = function () {
+    api('POST', '/equipe/membros', { nome: $('m-nome').value, email: $('m-email').value, senha: $('m-senha').value, papel: $('m-papel').value }).then(function (r) {
+      if (!r.ok) return msg('msg', r.erro);
+      msg('msg', 'Cadastrado. Passe o endereço desta página, o e-mail ' + $('m-email').value + ' e a senha provisória para a pessoa.', true);
+      $('m-nome').value = ''; $('m-email').value = ''; $('m-senha').value = ''; membros();
+    });
+  };
+  var CONTAS = [];
+  function desenharContas() {
+    var b = $('c-busca').value.toLowerCase();
+    var l = CONTAS.filter(function (k) { return !b || (k.nome + ' ' + ((k.responsavel || {}).email || '') + ' ' + ((k.responsavel || {}).nome || '')).toLowerCase().indexOf(b) >= 0; });
+    $('contas').innerHTML = l.length ? l.map(function (k) {
+      return '<tr><td><b>' + esc(k.nome) + '</b></td><td>' + (k.tipo === 'escritorio' ? 'Contabilidade' : 'Empresa') + '</td><td>' + (k.responsavel ? esc(k.responsavel.nome) + '<br><span style="color:#5A6B78;font-size:13px">' + esc(k.responsavel.email) + '</span>' : '—') + '</td><td>' + k.usuarios + '</td><td>' + k.empresas + '</td><td>' + (k.chamados ? '<b style="color:#B45309">' + k.chamados + '</b>' : '0') + '</td><td>' + data(k.criada) + '</td><td>' + data(k.ultimoUso) + '</td></tr>';
+    }).join('') : '<tr><td colspan="8">Nenhuma conta.</td></tr>';
+  }
+  function contas() { api('GET', '/equipe/contas').then(function (r) { if (!r.ok) return msg('msg', r.erro); CONTAS = r.contas; desenharContas(); }); }
+  $('c-busca').oninput = desenharContas;
+  $('b-senha').onclick = function () { api('POST', '/auth/senha', { atual: $('s-atual').value, nova: $('s-nova').value }).then(function (r) { if (!r.ok) return msg('msg', r.erro); $('s-atual').value = ''; $('s-nova').value = ''; msg('msg', 'Senha trocada.', true); }); };
+
+  function iniciar() {
+    if (!S || !S.token) return telaLogin();
+    api('GET', '/auth/estado').then(function (r) {
+      if (!r.ok || !r.logado || !r.usuario.equipeVincula) { if (r.ok && r.logado) { /* login de cliente neste navegador: não usa aqui */ } S = null; return telaLogin(); }
+      U = r.usuario; $('tela-login').hidden = true; $('tela-area').hidden = false;
+      $('quem').textContent = U.nome + ' · ' + U.email; $('funcao').textContent = U.funcao || 'Suporte';
+      painel();
+    });
+  }
+  iniciar();
+})();
+</script>
+</body>
+</html>

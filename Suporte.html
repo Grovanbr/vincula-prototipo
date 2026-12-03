@@ -167,7 +167,7 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
       <label>Aviso no topo do suporte (ex.: instabilidade na SEFAZ). Deixe vazio para não mostrar.<input id="c-aviso"></label>
       <label>Respostas prontas: uma por linha, no formato <i>Título | texto</i><textarea id="c-resp" style="min-height:160px"></textarea></label>
       <div><button class="bt" id="b-cfg">Salvar</button></div>
-      <p>Quem é da equipe: e-mails listados em <b>dados\equipe.txt</b> no servidor (um por linha).</p>
+      <p>Para cadastrar ou remover pessoas da equipe, use a <a href="Equipe.html">Área da equipe</a>.</p>
     </section>
   </div>
 </main>
@@ -178,7 +178,8 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
   var q = new URLSearchParams(location.search);
   var CLI = !!V.cliente;
   var dados = [], EQ = false, CFG = {}, SLA = { Alta: 4, Normal: 9, Baixa: 18 }, aberto = +(q.get('chamado') || 0) || null, anexosNovo = [], anexosResp = {};
-  $('voltar').href = CLI ? 'ClienteInicio.html' : 'Main.html';
+  $('voltar').href = V.equipe ? 'Equipe.html' : CLI ? 'ClienteInicio.html' : 'Main.html';
+  if (V.equipe) $('voltar').textContent = '← Área da equipe';
   $('quem').textContent = V.demo ? 'Demonstração' : (V.nome || '') + ' · ' + (CLI ? (V.empresaNome || '') : (V.contaNome || ''));
 
   function msg(t, ok) { var m = $('msg'); m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); m.textContent = t || ''; if (t) window.scrollTo({ top: 0, behavior: 'smooth' }); }

@@ -72,6 +72,7 @@
     if (!IMP) setOrig.call(LS, 'vincula_sessao', JSON.stringify({ token: S.token, usuario: U }));
 
     // cada um no seu lugar
+    if (U.equipe && pagina !== 'Suporte') { location.replace('Equipe.html'); throw new Error('Vincula: área da equipe'); }
     var cliente = U.cliente;
     if (COMUNS.indexOf(pagina) < 0) {
       if (cliente && !ehCliente) { location.replace('ClienteInicio.html'); throw new Error('Vincula: área do cliente'); }

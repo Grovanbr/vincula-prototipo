@@ -90,6 +90,7 @@ input:focus,select:focus{outline:2px solid #0E7C6B;outline-offset:1px}
   function entrar(r) {
     LS.setItem('vincula_sessao', JSON.stringify({ token: r.token, usuario: r.usuario }));
     var volta = q.get('volta');
+    if (r.usuario.equipe) { location.href = 'Equipe.html'; return; }
     var cli = r.usuario.cliente;
     if (volta && /^[A-Za-z]+\.html(#.*)?$/.test(volta) && (volta.indexOf('Cliente') === 0) === cli) location.href = volta;
     else location.href = cli ? 'ClienteInicio.html' : 'Main.html';
