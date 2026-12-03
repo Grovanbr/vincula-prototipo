@@ -54,9 +54,9 @@
     var sino = document.getElementById('vn-sino'); if (!sino) return;
     var P = CLI ? 'Cliente' : '';
     var itens = [['Venda ou orçamento', P + 'NovaVenda.html'], ['Venda no caixa (PDV)', P + 'PDV.html'], ['Conta a pagar ou receber', P + 'Financeiro.html'], ['Produto, cliente ou fornecedor', P + 'Cadastros.html'], ['Nota fiscal', P + 'Notas.html'], ['Ordem de compra', P + 'Compras.html#ordens'], ['Ordem de serviço', P + 'Servicos.html#os'], ['Documento para a IA ler', P + 'Importacoes.html#fila']];
-    if (!CLI) itens.unshift(['Tarefa do escritório', 'Rotina.html#tarefas'], ['Pedido de documento ao cliente', 'Rotina.html#solicitacoes']);
+    if (!CLI) itens = [['Tarefa do escritório', 'Rotina.html#tarefas'], ['Pedido de documento ao cliente', 'Rotina.html#solicitacoes'], ['Lançamento contábil', 'Contabil.html#lancamentos'], ['Nota fiscal', 'Notas.html'], ['Produto (cadastro fiscal)', 'Cadastros.html'], ['Documento para a IA ler', 'Importacoes.html#fila'], ['Chamado no suporte Vincula', 'Suporte.html']];
     var w = document.createElement('div'); w.style.position = 'relative';
-    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-vn-novo', ''); b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
     b.style.cssText = 'display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:9px;border:0;background:#0E7C6B;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer';
     b.innerHTML = '<span aria-hidden="true" style="font-size:18px;line-height:1">+</span><span class="vn-novo-t">Novo registro</span>';
     var d = document.createElement('div'); d.setAttribute('role', 'menu'); d.style.cssText = 'display:none;position:absolute;right:0;top:48px;min-width:260px;background:#fff;border:1px solid #E4E9EE;border-radius:12px;box-shadow:0 12px 32px rgba(11,34,57,.18);padding:6px;z-index:60';

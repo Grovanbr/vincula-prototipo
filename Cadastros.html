@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script src="sessao.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Empresa: cadastros · Vincula (protótipo)</title>
 
@@ -61,84 +62,44 @@ h1{letter-spacing:-.02em}
 </style>
     <button type="button" class="vn-recolher" data-vn-recolher aria-label="Recolher menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/><path d="M20 6l-6 6 6 6"/></svg><span class="vn-rt">Recolher menu</span></button>
     <a class="vn-g" href="Main.html" title="Início"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="vn-l">Início</span></a>
-    <a class="vn-g" href="Importacoes.html" title="Importações"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12l4 4 4-4"/></svg></span><span class="vn-l">Importações</span></a>
-    <button type="button" class="vn-g" data-vn-grupo="escritorio" aria-expanded="false" aria-controls="vn-sub-escritorio" title="Escritório"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg></span><span class="vn-l">Escritório</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="empresa" aria-expanded="false" aria-controls="vn-sub-empresa" title="Empresa selecionada"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg></span><span class="vn-l">Empresa selecionada</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="contabil" aria-expanded="false" aria-controls="vn-sub-contabil" title="Contábil e fiscal"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></span><span class="vn-l">Contábil e fiscal</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="caixa" aria-expanded="false" aria-controls="vn-sub-caixa" title="Frente de caixa"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V5h10v5M7 14h2M11 14h2M15 14h2M7 17h10"/></svg></span><span class="vn-l">Frente de caixa</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="vendas" aria-expanded="false" aria-controls="vn-sub-vendas" title="Vendas"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.5 11h11L21 7H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg></span><span class="vn-l">Vendas</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="servicos" aria-expanded="false" aria-controls="vn-sub-servicos" title="Serviços"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></span><span class="vn-l">Serviços</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g vn-atual" data-vn-grupo="produtos" aria-expanded="false" aria-controls="vn-sub-produtos" title="Produtos e estoque"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><span class="vn-l">Produtos e estoque</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="compras" aria-expanded="false" aria-controls="vn-sub-compras" title="Compras e produção"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg></span><span class="vn-l">Compras e produção</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="financeiro" aria-expanded="false" aria-controls="vn-sub-financeiro" title="Financeiro"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg></span><span class="vn-l">Financeiro</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="vn-g" data-vn-grupo="relatorios" aria-expanded="false" aria-controls="vn-sub-relatorios" title="Relatórios"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="vn-l">Relatórios</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <a class="vn-g" href="Assistente.html" title="Assistente IA"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span class="vn-l">Assistente IA</span></a>
-    <a class="vn-g" href="Integracoes.html" title="Integrações"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="vn-l">Integrações</span></a>
+    <button type="button" class="vn-g" data-vn-grupo="escritorio" aria-expanded="false" aria-controls="vn-sub-escritorio" title="Rotina do escritório"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg></span><span class="vn-l">Rotina do escritório</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="vn-g" data-vn-grupo="empresa" aria-expanded="false" aria-controls="vn-sub-empresa" title="Empresas clientes"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5"/></svg></span><span class="vn-l">Empresas clientes</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="vn-g vn-atual" data-vn-grupo="contabil" aria-expanded="false" aria-controls="vn-sub-contabil" title="Fiscal e contábil"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/></svg></span><span class="vn-l">Fiscal e contábil</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="vn-g" data-vn-grupo="gestao" aria-expanded="false" aria-controls="vn-sub-gestao" title="Gestão do escritório"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/><circle cx="12" cy="10" r="1.5"/></svg></span><span class="vn-l">Gestão do escritório</span><svg class="vn-ch" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <a class="vn-g" href="Login.html" style="margin-top:auto" title="Sair"><span class="vn-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg></span><span class="vn-l">Sair</span></a>
-    <div class="vn-sub" id="vn-sub-escritorio" data-vn-sub="escritorio" role="region" aria-label="Escritório">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Escritório</span></button>
+    <div class="vn-sub" id="vn-sub-escritorio" data-vn-sub="escritorio" role="region" aria-label="Rotina do escritório">
+      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Rotina do escritório</span></button>
       <a href="Pendencias.html">Pendências de todas <span style="margin-left:auto;background:#D97706;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px">7</span></a>
-      <a href="Recebidos.html">Arquivos dos clientes</a>
+      <a href="Rotina.html">Tarefas e prazos</a>
+      <a href="Recebidos.html">Arquivos recebidos dos clientes</a>
       <a href="Atendimento.html">Atendimento aos clientes</a>
-      <a href="Rotina.html">Rotina e tarefas</a>
-      <a href="FinEscritorio.html">Financeiro do escritório</a>
-      <a href="Usuarios.html">Usuários e permissões</a>
-      <a href="Config.html">Configurações do escritório</a>
+      <a href="Importacoes.html">Importar documentos</a>
     </div>
-    <div class="vn-sub" id="vn-sub-empresa" data-vn-sub="empresa" role="region" aria-label="Empresa selecionada">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Empresa selecionada</span></button>
+    <div class="vn-sub" id="vn-sub-empresa" data-vn-sub="empresa" role="region" aria-label="Empresas clientes">
+      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Empresas clientes</span></button>
       <a href="EmpresaHome.html">Visão da empresa</a>
       <a href="Empresa.html">Cadastro e regime</a>
       <a href="Naturezas.html">Naturezas e impostos</a>
       <a href="Configuracoes.html">Certificado e emissão</a>
       <a href="Documentos.html">Documentos</a>
-      <a href="Exportacao.html">Exportação contábil</a>
       <a href="Integracao.html">O que o cliente vê</a>
     </div>
-    <div class="vn-sub" id="vn-sub-contabil" data-vn-sub="contabil" role="region" aria-label="Contábil e fiscal">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Contábil e fiscal</span></button>
-      <a href="Contabil.html">Contabilidade</a>
-      <a href="Fiscal.html">Fiscal e obrigações</a>
+    <div class="vn-sub" id="vn-sub-contabil" data-vn-sub="contabil" role="region" aria-label="Fiscal e contábil">
+      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Fiscal e contábil</span></button>
+      <a href="Fiscal.html">Apuração, guias e obrigações</a>
+      <a href="Notas.html">Notas fiscais emitidas e recebidas</a>
+      <a href="Contabil.html">Lançamentos e balanços</a>
+      <a href="Exportacao.html">Exportação contábil</a>
+      <a class="on" aria-current="page" href="Cadastros.html">Cadastro fiscal de produtos</a>
+      <a href="Estoque.html">Inventário (Bloco H)</a>
     </div>
-    <div class="vn-sub" id="vn-sub-caixa" data-vn-sub="caixa" role="region" aria-label="Frente de caixa">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Frente de caixa</span></button>
-      <a href="PDV.html">Frente de caixa (PDV)</a>
-      <a href="Notas.html">Notas fiscais</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-vendas" data-vn-sub="vendas" role="region" aria-label="Vendas">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Vendas</span></button>
-      <a href="NovaVenda.html">Orçamento / pedido de venda</a>
-      <a href="CRM.html">Funil e Kanban</a>
-      <a href="Venda.html">Passo a passo da venda</a>
-      <a href="PosVenda.html">Devoluções e crediário</a>
-      <a href="Expedicao.html">Separação e entregas</a>
-      <a href="Faturamento.html">Faturamento e notas</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-servicos" data-vn-sub="servicos" role="region" aria-label="Serviços">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Serviços</span></button>
-      <a href="Servicos.html">Ordens de serviço e contratos</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-produtos" data-vn-sub="produtos" role="region" aria-label="Produtos e estoque">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Produtos e estoque</span></button>
-      <a class="on" aria-current="page" href="Cadastros.html">Cadastros</a>
-      <a href="Estoque.html">Estoque</a>
-      <a href="EstoqueMais.html">Lotes, grade e depósitos</a>
-      <a href="Precificacao.html">Preços e campanhas</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-compras" data-vn-sub="compras" role="region" aria-label="Compras e produção">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Compras e produção</span></button>
-      <a href="Compras.html">Compras</a>
-      <a href="Producao.html">Produção</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-financeiro" data-vn-sub="financeiro" role="region" aria-label="Financeiro">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Financeiro</span></button>
-      <a href="Financeiro.html">Contas e conciliação</a>
-      <a href="FinanceiroMais.html">Fluxo, custos e cobrança</a>
-    </div>
-    <div class="vn-sub" id="vn-sub-relatorios" data-vn-sub="relatorios" role="region" aria-label="Relatórios">
-      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Relatórios</span></button>
-      <a href="Relatorios.html">Relatórios</a>
-      <a href="Indicadores.html">Indicadores e metas</a>
+    <div class="vn-sub" id="vn-sub-gestao" data-vn-sub="gestao" role="region" aria-label="Gestão do escritório">
+      <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Gestão do escritório</span></button>
+      <a href="FinEscritorio.html">Financeiro do escritório</a>
+      <a href="Usuarios.html">Equipe e permissões</a>
+      <a href="Acessos.html">Logins de clientes e equipe</a>
+      <a href="Config.html">Configurações do escritório</a>
+      <a href="Suporte.html">Suporte Vincula</a>
     </div>
   </nav>
   <main id="dc-root" style="flex:999 1 560px;min-width:0;padding:22px 28px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px"></main>
@@ -627,7 +588,7 @@ h1{letter-spacing:-.02em}
 class Component extends DCLogic {
   db(k, d) { try { const v = localStorage.getItem('vincula_' + k); return v ? JSON.parse(v) : d; } catch (e) { return (DCLogic.__mem && DCLogic.__mem[k]) || d; } }
   dbSet(k, v) { try { localStorage.setItem('vincula_' + k, JSON.stringify(v)); } catch (e) { DCLogic.__mem = DCLogic.__mem || {}; DCLogic.__mem[k] = v; } }
-  lista() { const base = this.seed(); const salvas = this.db('empresas', base); const ids = salvas.map((x) => x.id); return salvas.concat(base.filter((x) => ids.indexOf(x.id) < 0)); }
+  lista() { const base = (window.VSESSAO && VSESSAO.conta && !VSESSAO.exemplos) ? [] : this.seed(); const salvas = this.db('empresas', base); const ids = salvas.map((x) => x.id); const r = salvas.concat(base.filter((x) => ids.indexOf(x.id) < 0)); return r.length ? r : [{ id: '_nenhuma', nome: 'Nenhuma empresa cadastrada', sigla: '—', cnpj: '', regime: 'Simples Nacional', cidade: '', uf: '', ie: '', cnae: '', notas: 0, fat: 'R$ 0,00', pend: 0, pendTxt: 'Nenhuma', cert: '—', fechado: false }]; }
   seed() { return [
     { id: 'ipe', nome: 'Marcenaria Ipê Ltda', sigla: 'MI', cnpj: '11.111.111/0001-11', regime: 'Simples Nacional', cidade: 'Pompéu', uf: 'MG', ie: '001.234567.00-11', cnae: '3101-2/00 · Fabricação de móveis', notas: 42, fat: 'R$ 168.400,00', pend: 2, pendTxt: '2 lançamentos', cert: 'Válido até 03/2027', fechado: false },
     { id: 'silva', nome: 'Silva Instalações Elétricas', sigla: 'SI', cnpj: '22.222.222/0001-22', regime: 'MEI', cidade: 'São Paulo', uf: 'SP', ie: 'Isento', cnae: '4321-5/00 · Instalação elétrica', notas: 9, fat: 'R$ 6.300,00', pend: 0, pendTxt: 'Nenhuma', cert: 'Válido até 08/2027', fechado: true },
@@ -1215,5 +1176,6 @@ DC.start(Component);
 <script src="notificacoes.js"></script>
 <script src="menu.js"></script>
 <script src="ajuda.js"></script>
+<script src="atalhos.js"></script>
 </body>
 </html>

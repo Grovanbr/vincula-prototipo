@@ -3,35 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Área do cliente · Vincula (protótipo)</title>
-
+<title>Área da empresa · Vincula</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;background:#0B2239;color:#16232E}
-a{color:#0E7C6B}a:hover{color:#15544A}
-label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4D59;font-weight:500}
-input{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid #CBD4DB;border-radius:8px;min-height:44px;box-sizing:border-box}
+a{color:#0E7C6B}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4D59;font-weight:600}
+input,select{font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid #CBD4DB;border-radius:8px;min-height:44px;box-sizing:border-box;background:#fff;color:#14212B}
+input:focus,select:focus{outline:2px solid #0E7C6B;outline-offset:1px}
+.bt{display:block;width:100%;text-align:center;background:#0E7C6B;color:#fff;border:0;padding:13px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;min-height:46px;font-family:inherit}
+.bt:disabled{opacity:.6;cursor:wait}
+.bt2{background:#fff;color:#14212B;border:1px solid #CBD4DB}
+.lk{background:none;border:0;color:#0E7C6B;font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:6px}
+.abas{display:flex;background:#EEF2F5;border-radius:10px;padding:4px;gap:4px}
+.abas button{flex:1;border:0;border-radius:8px;padding:9px;font:inherit;font-size:14px;font-weight:700;background:transparent;color:#5A6B78;cursor:pointer;min-height:40px}
+.abas button[aria-selected=true]{background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)}
+.erro{background:#FDECEA;color:#9B1C1C;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.ok{background:#E6F4F1;color:#0A5F52;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+[hidden]{display:none!important}
 </style>
-
 </head>
 <body>
-
 <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;box-sizing:border-box">
-  <div style="width:100%;max-width:440px;background:#fff;border-radius:16px;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+  <div style="width:100%;max-width:460px;background:#fff;border-radius:16px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
     <div>
-      <div style="display:flex;align-items:center;gap:12px"><div data-esc-logo style="width:52px;height:52px;border-radius:12px;background:#F3F6F9;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B2239;overflow:hidden">EE</div><div data-esc-nome style="font-weight:800;font-size:20px;color:#0B2239">Escritório Exemplo</div></div>
-      <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Área do cliente · suas vendas, notas e financeiro, ligados à sua contabilidade</p>
+      <div style="display:flex;align-items:center;gap:12px"><div data-esc-logo style="width:52px;height:52px;border-radius:12px;background:#F3F6F9;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0B2239;overflow:hidden">V</div><div data-esc-nome style="font-weight:800;font-size:20px;color:#0B2239">Vincula</div></div>
+      <p style="margin:6px 0 0;color:#5A6B78;font-size:14px">Vendas, notas, estoque e financeiro da sua empresa. Use sozinho ou junto com a sua contabilidade.</p>
     </div>
-    <label>E-mail<input value="carlos@marcenariaipe.com.br"></label>
-    <label>Senha<input type="password" value="demonstracao"></label>
-    <a href="ClienteInicio.html" style="display:block;text-align:center;background:#0E7C6B;color:#fff;text-decoration:none;padding:13px;border-radius:8px;font-weight:600;font-size:15px">Entrar</a>
-    <a href="#" style="font-size:13px;text-align:center;text-decoration:none">Esqueci minha senha</a>
-    <p style="margin:0;font-size:12px;color:#6B7B87;text-align:center">Sistema Vincula · protótipo com dados fictícios</p>
+    <div class="abas" role="tablist">
+      <button type="button" role="tab" id="t-entrar" aria-selected="true">Entrar</button>
+      <button type="button" role="tab" id="t-criar" aria-selected="false">Criar conta da empresa</button>
+    </div>
+    <div id="msg" role="alert" hidden></div>
+
+    <form id="f-entrar" style="display:flex;flex-direction:column;gap:14px">
+      <label>E-mail<input id="e-email" type="email" autocomplete="username" required></label>
+      <label>Senha<input id="e-senha" type="password" autocomplete="current-password" required></label>
+      <button class="bt" id="b-entrar">Entrar</button>
+    </form>
+
+    <form id="f-criar" hidden style="display:flex;flex-direction:column;gap:14px">
+      <label>Nome da empresa<input id="c-empresa" required></label>
+      <div class="g2"><label>CNPJ<input id="c-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+      <label>Regime tributário<select id="c-regime"><option>Simples Nacional</option><option>MEI</option><option>Lucro Presumido</option><option>Lucro Real</option></select></label></div>
+      <div class="g2"><label>Cidade<input id="c-cidade"></label><label>UF<input id="c-uf" maxlength="2" style="text-transform:uppercase"></label></div>
+      <label>Seu nome<input id="c-nome" autocomplete="name" required></label>
+      <label>Seu e-mail (será o login)<input id="c-email" type="email" autocomplete="username" required></label>
+      <label>Crie uma senha (mínimo 6 caracteres)<input id="c-senha" type="password" autocomplete="new-password" minlength="6" required></label>
+      <p style="margin:0;font-size:13px;color:#5A6B78">Não precisa ter contabilidade. Se depois contratar uma que usa o Vincula, é só vincular: seu histórico vai junto.</p>
+      <button class="bt" id="b-criar">Criar conta e entrar</button>
+    </form>
+
+    <div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:center;border-top:1px solid #E4E9EE;padding-top:12px">
+      <button type="button" class="lk" id="b-demo">Ver demonstração</button>
+      <a href="Login.html" style="font-size:14px;font-weight:600;text-decoration:none;padding:6px">Sou contabilidade →</a>
+    </div>
+    <details style="font-size:13px;color:#5A6B78">
+      <summary style="cursor:pointer">Endereço do servidor</summary>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="servidor" style="flex:1" aria-label="Endereço do servidor"><button type="button" class="bt bt2" id="b-serv" style="width:auto;padding:10px 14px">Salvar</button></div>
+      <p style="margin:6px 0 0">Neste computador: http://127.0.0.1:8787 (abra o INICIAR-SERVIDOR.bat). Depois de contratar o servidor, coloque aqui o endereço dele.</p>
+    </details>
   </div>
 </div>
-
-
+<script>
+(function () {
+  var TIPO = 'empresa';
+  var LS = localStorage;
+  var serv = function () { return (LS.getItem('vincula_servidor') || 'http://127.0.0.1:8787').replace(/\/+$/, ''); };
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  $('servidor').value = serv();
+  function msg(t, ok) { var m = $('msg'); m.hidden = !t; m.className = ok ? 'ok' : 'erro'; m.textContent = t || ''; }
+  if (q.get('motivo') === 'expirou') msg('Sua sessão terminou. Entre de novo.');
+  function aba(criar) { $('t-entrar').setAttribute('aria-selected', !criar); $('t-criar').setAttribute('aria-selected', !!criar); $('f-entrar').hidden = !!criar; $('f-criar').hidden = !criar; msg(''); }
+  $('t-entrar').onclick = function () { aba(false); };
+  $('t-criar').onclick = function () { aba(true); };
+  if (q.get('criar')) aba(true);
+  $('b-serv').onclick = function () { var v = $('servidor').value.trim(); if (v) LS.setItem('vincula_servidor', v); else LS.removeItem('vincula_servidor'); msg('Endereço do servidor salvo.', true); };
+  function entrar(r) {
+    LS.setItem('vincula_sessao', JSON.stringify({ token: r.token, usuario: r.usuario }));
+    var volta = q.get('volta');
+    var cli = r.usuario.cliente;
+    if (volta && /^[A-Za-z]+\.html(#.*)?$/.test(volta) && (volta.indexOf('Cliente') === 0) === cli) location.href = volta;
+    else location.href = cli ? 'ClienteInicio.html' : 'Main.html';
+  }
+  function post(caminho, corpo, botao) {
+    botao.disabled = true; msg('');
+    return fetch(serv() + caminho, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { botao.disabled = false; if (!r.ok) return msg(r.erro || 'Não foi possível.'); entrar(r); })
+      .catch(function () { botao.disabled = false; msg('Não consegui falar com o servidor do Vincula (' + serv() + '). Ele está ligado?'); });
+  }
+  $('f-entrar').onsubmit = function (ev) { ev.preventDefault(); post('/auth/login', { email: $('e-email').value, senha: $('e-senha').value }, $('b-entrar')); };
+  $('f-criar').onsubmit = function (ev) {
+    ev.preventDefault();
+    var corpo = { tipo: TIPO, nome: $('c-nome').value, email: $('c-email').value, senha: $('c-senha').value };
+    if (TIPO === 'escritorio') {
+      corpo.nomeConta = $('c-conta').value;
+      if ($('c-demo').checked) {
+        corpo.demo = true; corpo.dados = {};
+        for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k.indexOf('vincula_') === 0 && !/^vincula_(empresa|modo|menu_.*|favoritos_.*|passos_.*|suporte_.*|servidor|sessao)$/.test(k)) corpo.dados[k.slice(8)] = LS.getItem(k); }
+      }
+    } else {
+      corpo.empresa = { nome: $('c-empresa').value, cnpj: $('c-cnpj').value, regime: $('c-regime').value, uf: $('c-uf').value, cidade: $('c-cidade').value };
+    }
+    post('/auth/cadastro', corpo, $('b-criar'));
+  };
+  $('b-demo').onclick = function () { LS.setItem('vincula_sessao', JSON.stringify({ demo: true })); location.href = TIPO === 'empresa' ? 'ClienteInicio.html' : 'Main.html'; };
+})();
+</script>
 <script src="branding.js"></script>
 </body>
 </html>

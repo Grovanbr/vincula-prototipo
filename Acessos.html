@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="sessao.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logins e acessos · Vincula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F3F6F9;color:#14212B}
+header{background:#0B2239;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border:1px solid #2C4C68;border-radius:8px}
+main{max-width:920px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:18px}
+section{background:#fff;border:1px solid #E4E9EE;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:22px}h2{margin:0;font-size:17px}
+p{margin:0;color:#5A6B78;font-size:14px;line-height:1.5}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4D59;font-weight:600}
+input,select{font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid #CBD4DB;border-radius:8px;min-height:44px;box-sizing:border-box;background:#fff}
+.bt{background:#0E7C6B;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;min-height:44px;cursor:pointer}
+.bt2{background:#fff;color:#14212B;border:1px solid #CBD4DB}
+.bt3{background:#fff;color:#9B1C1C;border:1px solid #F1C4C4}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #EEF2F5}th{font-size:12px;color:#5A6B78;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#E9EDF0;color:#3D4D59}
+.msg{border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}
+.erro{background:#FDECEA;color:#9B1C1C}.ok{background:#E6F4F1;color:#0A5F52}
+.codigo{font-size:30px;font-weight:800;letter-spacing:.12em;color:#0B2239;background:#F3F6F9;border:2px dashed #0E7C6B;border-radius:12px;padding:14px 18px;text-align:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a id="voltar" href="Main.html">← Voltar ao sistema</a>
+  <div style="font-weight:800;font-size:17px">Logins e acessos</div>
+  <div id="quem" style="margin-left:auto;font-size:13px;color:#C5D3DD"></div>
+</header>
+<main>
+  <div id="msg" class="msg" role="alert" hidden></div>
+
+  <section id="s-demo" hidden><h2>Modo demonstração</h2><p>Na demonstração não há logins. Para usar de verdade, saia e crie a sua conta na tela de entrada.</p></section>
+
+  <section id="s-vincular" hidden>
+    <h2>Vincular à minha contabilidade</h2>
+    <p>Se a sua contabilidade usa o Vincula, gere um código e passe para o contador. Ele digita o código e sua empresa entra na base dele <b>com todo o histórico</b>. Você continua entrando com o mesmo login.</p>
+    <p><b>Privacidade:</b> o contador vê notas, impostos, cadastros e os arquivos fiscais. <b>Não vê</b> financeiro, caixa, vendas nem orçamentos.</p>
+    <div><button class="bt" id="b-codigo">Gerar código de vínculo</button></div>
+    <div id="codigo-box" hidden style="display:flex;flex-direction:column;gap:8px"><div class="codigo" id="codigo"></div><p>Válido por 7 dias. Só funciona uma vez.</p></div>
+  </section>
+
+  <section id="s-anexar" hidden>
+    <h2>Anexar cliente que já usa o Vincula</h2>
+    <p>Para empresas que começaram a usar o Vincula sozinhas. Peça à empresa o <b>código de vínculo</b> (ela gera em Configurações › Logins de acesso). Os dados dela vêm junto, e o financeiro, as vendas e os orçamentos continuam privados.</p>
+    <div class="grade"><label>Código de vínculo<input id="a-codigo" placeholder="Ex.: K7M2QX9P" style="text-transform:uppercase;letter-spacing:.08em"></label><div><button class="bt" id="b-anexar">Anexar cliente</button></div></div>
+  </section>
+
+  <section id="s-logins">
+    <h2 id="t-logins">Logins</h2>
+    <p id="p-logins"></p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Acesso</th><th></th></tr></thead><tbody id="lista"></tbody></table></div>
+    <h2 style="margin-top:8px">Novo login</h2>
+    <div class="grade">
+      <label id="l-tipo">Tipo<select id="n-tipo"><option value="cliente">Cliente (uma empresa)</option><option value="contador">Equipe do escritório</option></select></label>
+      <label id="l-emp">Empresa<select id="n-emp"></select></label>
+      <label>Nome<input id="n-nome"></label>
+      <label>E-mail (login)<input id="n-email" type="email"></label>
+      <label>Senha provisória<input id="n-senha" type="text" minlength="6"></label>
+      <div><button class="bt" id="b-novo">Criar login</button></div>
+    </div>
+    <p>Passe o e-mail e a senha provisória para a pessoa. Ela entra pela tela de entrada e pode trocar a senha aqui.</p>
+  </section>
+
+  <section id="s-desvincular" hidden>
+    <h2 id="t-desv">Desvincular</h2>
+    <p id="p-desv"></p>
+    <div class="grade"><label id="l-desv">Empresa<select id="d-emp"></select></label><div><button class="bt bt3" id="b-desv">Desvincular</button></div></div>
+  </section>
+
+  <section id="s-senha">
+    <h2>Trocar minha senha</h2>
+    <div class="grade"><label>Senha atual<input id="s-atual" type="password"></label><label>Nova senha<input id="s-nova" type="password" minlength="6"></label><div><button class="bt bt2" id="b-senha">Trocar senha</button></div></div>
+  </section>
+</main>
+<script>
+(function () {
+  var V = window.VSESSAO || {};
+  var SERV = window.VSERVIDOR;
+  var $ = function (id) { return document.getElementById(id); };
+  var SEED = [{"id": "ipe", "nome": "Marcenaria Ipê Ltda"}, {"id": "silva", "nome": "Silva Instalações Elétricas"}, {"id": "boavista", "nome": "Comercial Boa Vista Ltda"}, {"id": "ana", "nome": "Ana Souza Arquitetura"}, {"id": "rioverde", "nome": "Distribuidora Rio Verde S.A."}, {"id": "trigo", "nome": "Padaria Trigo Bom"}, {"id": "rafael", "nome": "Rafael Lima Fotografia"}, {"id": "bompreco", "nome": "Mercado Bom Preço Ltda"}, {"id": "ondaazul", "nome": "Pousada Onda Azul Ltda"}, {"id": "textilvale", "nome": "Têxtil Vale Norte Ltda"}, {"id": "valedosol", "nome": "Agropecuária Vale do Sol S.A."}];
+  function msg(t, ok) { var m = $('msg'); m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); m.textContent = t || ''; window.scrollTo(0, 0); }
+  function api(metodo, caminho, corpo) {
+    return fetch(SERV + caminho, { method: metodo, headers: corpo ? { 'Content-Type': 'application/json' } : {}, body: corpo ? JSON.stringify(corpo) : undefined })
+      .then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'Sem resposta do servidor.' }; });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function empresas() {
+    var salvas = []; try { salvas = JSON.parse(localStorage.getItem('vincula_empresas') || '[]') || []; } catch (e) {}
+    var base = (V.demo || V.exemplos) ? SEED : []; var ids = salvas.map(function (x) { return x.id; });
+    return salvas.concat(base.filter(function (x) { return ids.indexOf(x.id) < 0; }));
+  }
+  $('voltar').href = V.cliente ? 'ClienteInicio.html' : 'Main.html';
+  $('quem').textContent = V.demo ? 'Demonstração' : (V.nome + ' · ' + (V.cliente ? (V.empresaNome || '') : (V.contaNome || '')));
+  if (V.demo) { ['s-logins', 's-senha'].forEach(function (id) { $(id).hidden = true; }); $('s-demo').hidden = false; return; }
+
+  var contador = !V.cliente;
+  $('s-anexar').hidden = !contador;
+  $('s-vincular').hidden = !V.avulsa;
+  $('s-desvincular').hidden = V.avulsa;
+  if (contador) {
+    $('t-logins').textContent = 'Logins dos clientes e da equipe';
+    $('p-logins').textContent = 'Cada cliente entra na área da empresa e vê só a própria empresa. A equipe do escritório vê todas as empresas, menos o financeiro, as vendas e os orçamentos delas.';
+    var ops = empresas().map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nome) + '</option>'; }).join('');
+    $('n-emp').innerHTML = ops; $('d-emp').innerHTML = ops;
+    $('n-tipo').onchange = function () { $('l-emp').hidden = $('n-tipo').value !== 'cliente'; };
+    $('t-desv').textContent = 'Desvincular uma empresa cliente';
+    $('p-desv').textContent = 'A empresa sai da base do escritório e continua usando o Vincula sozinha, com os dados dela. Ela precisa ter pelo menos um login próprio.';
+  } else {
+    $('l-tipo').hidden = true; $('l-emp').hidden = true;
+    $('t-logins').textContent = 'Logins da empresa';
+    $('p-logins').textContent = 'Pessoas da sua empresa que usam o Vincula.';
+    $('l-desv').hidden = true;
+    $('t-desv').textContent = 'Desvincular da contabilidade';
+    $('p-desv').textContent = 'Sua empresa sai da base da contabilidade e continua usando o Vincula sozinha, com todos os seus dados.';
+  }
+
+  function carregar() {
+    api('GET', '/usuarios').then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      var nomes = {}; empresas().forEach(function (e) { nomes[e.id] = e.nome; });
+      $('lista').innerHTML = r.usuarios.map(function (u) {
+        var acesso = u.papel === 'contador' ? 'Equipe do escritório' : u.papel === 'admin' ? 'Administrador' : 'Cliente · ' + (u.empresa_nome || nomes[u.empresa] || u.empresa);
+        var eu = u.id === V.id;
+        return '<tr><td>' + esc(u.nome) + (eu ? ' <span class="tag">você</span>' : '') + '</td><td>' + esc(u.email) + '</td><td>' + esc(acesso) + '</td><td style="text-align:right">' +
+          (eu ? '' : '<button class="bt bt3" data-rem="' + esc(u.id) + '" data-nome="' + esc(u.nome) + '" style="min-height:36px;padding:7px 12px">Remover</button>') + '</td></tr>';
+      }).join('');
+    });
+  }
+  $('lista').onclick = function (ev) {
+    var b = ev.target.closest('[data-rem]'); if (!b) return;
+    if (!confirm('Remover o login de ' + b.getAttribute('data-nome') + '? A pessoa não consegue mais entrar.')) return;
+    api('DELETE', '/usuarios/' + b.getAttribute('data-rem')).then(function (r) { if (!r.ok) return msg(r.erro); msg('Login removido.', true); carregar(); });
+  };
+  $('b-novo').onclick = function () {
+    var tipo = contador ? $('n-tipo').value : V.papel;
+    var emp = $('n-emp').value, opt = $('n-emp').selectedOptions[0];
+    api('POST', '/usuarios', { papel: tipo, empresa: emp, empresaNome: opt ? opt.textContent : '', nome: $('n-nome').value, email: $('n-email').value, senha: $('n-senha').value }).then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      msg('Login criado. Passe para a pessoa: e-mail ' + $('n-email').value + ' e a senha provisória.', true);
+      $('n-nome').value = ''; $('n-email').value = ''; $('n-senha').value = ''; carregar();
+    });
+  };
+  $('b-codigo').onclick = function () {
+    api('POST', '/vinculo/codigo').then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      $('codigo').textContent = r.codigo.slice(0, 4) + '-' + r.codigo.slice(4); $('codigo-box').hidden = false;
+    });
+  };
+  $('b-anexar').onclick = function () {
+    api('POST', '/vinculo/anexar', { codigo: $('a-codigo').value }).then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      msg(r.empresa.nome + ' agora é cliente do escritório, com ' + r.registros + ' conjuntos de dados (notas, estoque, cadastros...). Recarregue as telas para ver.', true);
+      $('a-codigo').value = '';
+      setTimeout(function () { location.reload(); }, 2500);
+    });
+  };
+  $('b-desv').onclick = function () {
+    var opt = $('d-emp').selectedOptions[0];
+    var nome = contador ? (opt ? opt.textContent : '') : 'sua empresa';
+    if (!confirm('Desvincular ' + nome + ' da contabilidade? Os dados vão junto com a empresa.')) return;
+    api('POST', '/vinculo/desvincular', { empresa: contador ? $('d-emp').value : '' }).then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      if (!contador) { alert('Pronto. Sua empresa agora usa o Vincula sem contabilidade. Entre de novo.'); localStorage.removeItem('vincula_sessao'); location.href = 'LoginCliente.html'; return; }
+      msg(r.empresa.nome + ' foi desvinculada e continua usando o Vincula sozinha.', true); setTimeout(function () { location.reload(); }, 2500);
+    });
+  };
+  $('b-senha').onclick = function () {
+    api('POST', '/auth/senha', { atual: $('s-atual').value, nova: $('s-nova').value }).then(function (r) { if (!r.ok) return msg(r.erro); $('s-atual').value = ''; $('s-nova').value = ''; msg('Senha trocada.', true); });
+  };
+  carregar();
+})();
+</script>
+</body>
+</html>

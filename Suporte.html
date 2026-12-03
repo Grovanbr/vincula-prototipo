@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="sessao.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suporte Vincula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F3F6F9;color:#14212B}
+header{background:#0B2239;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+header a.vt{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border:1px solid #2C4C68;border-radius:8px}
+main{max-width:1060px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:18px}
+section,.card{background:#fff;border:1px solid #E4E9EE;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+h1{margin:0;font-size:24px}h2{margin:0;font-size:17px}h3{margin:0;font-size:15px}
+p{margin:0;color:#5A6B78;font-size:14px;line-height:1.55}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#3D4D59;font-weight:600}
+input,select,textarea{font-family:inherit;font-size:15px;padding:10px 12px;border:1px solid #CBD4DB;border-radius:8px;min-height:44px;box-sizing:border-box;background:#fff;color:#14212B}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid #0E7C6B;outline-offset:1px}
+.bt{background:#0E7C6B;color:#fff;border:0;border-radius:8px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.bt2{background:#fff;color:#14212B;border:1px solid #CBD4DB}.bt3{background:#fff;color:#9B1C1C;border:1px solid #F1C4C4}
+.bt:disabled{opacity:.6;cursor:wait}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.hero{background:linear-gradient(135deg,#0B2239,#0E5C55);color:#fff;border:0}
+.hero p{color:#C5DDE0}
+.hero input{font-size:16px;min-height:52px;border:0}
+.canais{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.canal{background:#fff;border:1px solid #E4E9EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#14212B;font-size:14px}
+.canal b{font-size:15px}.canal span{color:#5A6B78;font-size:13px}
+button.canal{font:inherit;text-align:left;cursor:pointer}
+.abas{display:flex;gap:4px;background:#E9EEF2;border-radius:10px;padding:4px;flex-wrap:wrap}
+.abas button{flex:1 1 150px;border:0;border-radius:8px;padding:10px;font:inherit;font-size:14px;font-weight:700;background:transparent;color:#5A6B78;cursor:pointer;min-height:42px}
+.abas button[aria-selected=true]{background:#fff;color:#14212B;box-shadow:0 1px 3px rgba(16,35,50,.15)}
+.item{border:1px solid #E4E9EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff}
+.item.novo{border-color:#0E7C6B;box-shadow:inset 4px 0 0 #0E7C6B}
+.item.atraso{box-shadow:inset 4px 0 0 #D97706}
+.cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;cursor:pointer;background:none;border:0;font:inherit;text-align:left;padding:0;color:inherit;width:100%}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:#EEF2F5;color:#3D4D59}
+.s-Aberto{background:#FFF3E0;color:#7A3E06}.s-Em-análise{background:#E8F0FB;color:#1D4E89}.s-Aguardando-você{background:#FDECEA;color:#9B1C1C}.s-Respondido{background:#E6F4F1;color:#0A5F52}.s-Resolvido,.s-Fechado{background:#E9EDF0;color:#3D4D59}
+.conversa{display:flex;flex-direction:column;gap:10px}
+.balao{border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.55;white-space:pre-wrap;max-width:88%;word-wrap:break-word}
+.b-cli{background:#F3F6F9;align-self:flex-start}.b-eq{background:#E6F4F1;align-self:flex-end}.b-int{background:#FFF8D6;align-self:flex-end;border:1px dashed #D9B200}
+.anx{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.anx a{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#0E5C55;background:#fff;border:1px solid #CBD4DB;border-radius:8px;padding:4px 8px;text-decoration:none}
+.anx img{max-width:160px;max-height:110px;border-radius:6px;display:block}
+.msg{border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600}.erro{background:#FDECEA;color:#9B1C1C}.ok{background:#E6F4F1;color:#0A5F52}
+.aviso{background:#FFF3E0;color:#7A3E06;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600}
+.art{border:1px solid #E4E9EE;border-radius:10px;background:#fff}
+.art>button{width:100%;text-align:left;background:none;border:0;padding:12px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;display:flex;gap:8px;align-items:center;color:#14212B}
+.art .corpo{padding:0 14px 14px;font-size:14px;line-height:1.6;color:#3D4D59}
+.art .corpo ol{margin:6px 0;padding-left:20px}
+.estrelas button{background:none;border:0;font-size:28px;cursor:pointer;color:#CBD4DB;padding:0 2px;min-width:40px;min-height:40px}
+.estrelas button.on{color:#F5A524}
+.met{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.met div{background:#fff;border:1px solid #E4E9EE;border-radius:12px;padding:12px}.met b{display:block;font-size:24px}.met span{font-size:12px;color:#5A6B78;font-weight:600}
+.drop{border:2px dashed #CBD4DB;border-radius:10px;padding:12px;font-size:13px;color:#5A6B78;text-align:center}
+.drop.sobre{border-color:#0E7C6B;background:#F0FAF8}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips span{display:inline-flex;gap:6px;align-items:center;background:#EEF2F5;border-radius:99px;padding:4px 10px;font-size:13px}
+.chips button{background:none;border:0;cursor:pointer;font-size:15px;color:#9B1C1C;padding:0}
+[hidden]{display:none!important}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <a class="vt" id="voltar" href="Main.html">← Voltar ao sistema</a>
+  <div style="font-weight:800;font-size:17px" id="titulo">Suporte Vincula</div>
+  <div style="margin-left:auto;font-size:13px;color:#C5D3DD" id="quem"></div>
+</header>
+<main>
+  <div id="msg" class="msg" role="alert" hidden></div>
+  <div id="aviso-geral" class="aviso" hidden></div>
+
+  <!-- ===================== CLIENTE ===================== -->
+  <div id="area-cliente" style="display:flex;flex-direction:column;gap:18px">
+    <section class="hero">
+      <h1>Como podemos ajudar?</h1>
+      <p>Procure a sua dúvida. Se não resolver, abra um chamado e acompanhe a resposta por aqui.</p>
+      <label class="sr" for="busca">Buscar na central de ajuda</label>
+      <input id="busca" type="search" placeholder="Ex.: certificado, NFC-e rejeitada, abrir caixa, enviar SPED…" autocomplete="off">
+      <div id="busca-res" style="display:flex;flex-direction:column;gap:8px"></div>
+    </section>
+
+    <div class="canais" id="canais"></div>
+
+    <div class="abas" role="tablist" aria-label="Suporte">
+      <button role="tab" id="a-chamados" aria-selected="true">Meus chamados <span id="n-novos"></span></button>
+      <button role="tab" id="a-novo" aria-selected="false">Abrir chamado</button>
+      <button role="tab" id="a-ajuda" aria-selected="false">Central de ajuda</button>
+    </div>
+
+    <section id="p-chamados" role="tabpanel">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <h2 style="flex:1">Meus chamados</h2>
+        <input id="f-busca" type="search" placeholder="Buscar por protocolo ou assunto" style="flex:0 1 260px" aria-label="Buscar chamados">
+        <select id="f-status" aria-label="Filtrar por situação" style="flex:0 1 200px"><option value="">Todas as situações</option><option value="abertos">Em andamento</option><option>Aguardando você</option><option>Respondido</option><option>Resolvido</option><option>Fechado</option></select>
+      </div>
+      <div id="lista" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section id="p-novo" role="tabpanel" hidden>
+      <h2>Abrir chamado</h2>
+      <p>Quanto mais detalhes, mais rápido resolvemos. Prints ajudam muito: você pode anexar ou colar com Ctrl+V.</p>
+      <div class="grade">
+        <label>Tipo<select id="n-cat"><option>Dúvida de uso</option><option>Erro no sistema</option><option>Emissão de notas (NF-e, NFC-e, NFS-e)</option><option>Certificado digital</option><option>Dados ou cadastro</option><option>Sugestão de melhoria</option><option>Assinatura e pagamento</option><option>Outro assunto</option></select></label>
+        <label>Tela ou rotina<select id="n-mod"></select></label>
+        <label>Urgência<select id="n-pri"><option value="Normal">Normal</option><option value="Alta">Alta · estou parado</option><option value="Baixa">Baixa · pode esperar</option></select></label>
+      </div>
+      <p id="sla-txt" style="font-weight:600;color:#0E5C55"></p>
+      <label>Assunto<input id="n-assunto" maxlength="140" placeholder="Resuma em uma frase. Ex.: NFC-e recusada no PDV"></label>
+      <div id="sugestoes" hidden style="background:#F0FAF8;border:1px solid #BFE5DD;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px"></div>
+      <label>Descrição<textarea id="n-texto"></textarea></label>
+      <div class="drop" id="drop">Arraste prints ou PDFs aqui, cole com <b>Ctrl+V</b> ou <label style="display:inline;color:#0E7C6B;cursor:pointer;font-weight:700">escolha arquivos<input type="file" id="n-arq" multiple accept="image/*,.pdf,.xml,.txt,.csv" class="sr"></label>. Até 5 arquivos de 3 MB.</div>
+      <div class="chips" id="n-chips"></div>
+      <div class="grade">
+        <label>Avisar também (e-mail, opcional)<input id="n-cc" type="email" placeholder="ex.: financeiro@minhaempresa.com.br"></label>
+      </div>
+      <label style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:500"><input type="checkbox" id="n-tec" checked style="min-height:0;width:18px;height:18px;margin-top:2px"> Enviar informações técnicas para agilizar (navegador, tela de onde veio, versão do servidor). Nenhum dado financeiro é enviado.</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="bt" id="b-abrir">Abrir chamado</button><button class="bt bt2" id="b-limpar" type="button">Limpar</button></div>
+    </section>
+
+    <section id="p-ajuda" role="tabpanel" hidden>
+      <h2>Central de ajuda</h2>
+      <p>Passo a passo das rotinas mais usadas. Aperte <b>?</b> em qualquer tela para ver os atalhos de teclado.</p>
+      <div id="kb" style="display:flex;flex-direction:column;gap:16px"></div>
+    </section>
+  </div>
+
+  <!-- ===================== EQUIPE VINCULA ===================== -->
+  <div id="area-equipe" hidden style="display:flex;flex-direction:column;gap:18px">
+    <div class="met" id="metricas"></div>
+    <div class="abas" role="tablist" aria-label="Painel">
+      <button role="tab" id="e-fila" aria-selected="true">Fila de chamados</button>
+      <button role="tab" id="e-cfg" aria-selected="false">Canais e respostas prontas</button>
+    </div>
+    <section id="ep-fila">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <input id="ef-busca" type="search" placeholder="Protocolo, cliente, e-mail ou assunto" style="flex:1 1 240px" aria-label="Buscar">
+        <select id="ef-status" aria-label="Situação" style="flex:0 1 190px"><option value="abertos">Em andamento</option><option value="">Todos</option><option>Aberto</option><option>Em análise</option><option>Aguardando você</option><option>Respondido</option><option>Resolvido</option><option>Fechado</option></select>
+        <select id="ef-extra" aria-label="Filtro" style="flex:0 1 190px"><option value="">Todos os chamados</option><option value="atrasados">Prazo estourado</option><option value="alta">Urgentes</option><option value="ouvidoria">Ouvidoria</option><option value="meus">Assumidos por mim</option><option value="semdono">Sem responsável</option></select>
+      </div>
+      <div id="elista" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+    <section id="ep-cfg" hidden>
+      <h2>Canais de atendimento (aparecem para os clientes)</h2>
+      <div class="grade">
+        <label>WhatsApp (com DDD)<input id="c-whats" placeholder="5537999999999"></label>
+        <label>Telefone<input id="c-tel"></label>
+        <label>E-mail do suporte<input id="c-mail" type="email"></label>
+        <label>Horário de atendimento<input id="c-hor"></label>
+      </div>
+      <label>Aviso no topo do suporte (ex.: instabilidade na SEFAZ). Deixe vazio para não mostrar.<input id="c-aviso"></label>
+      <label>Respostas prontas: uma por linha, no formato <i>Título | texto</i><textarea id="c-resp" style="min-height:160px"></textarea></label>
+      <div><button class="bt" id="b-cfg">Salvar</button></div>
+      <p>Quem é da equipe: e-mails listados em <b>dados\equipe.txt</b> no servidor (um por linha).</p>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var V = window.VSESSAO || {}, SERV = window.VSERVIDOR;
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var CLI = !!V.cliente;
+  var dados = [], EQ = false, CFG = {}, SLA = { Alta: 4, Normal: 9, Baixa: 18 }, aberto = +(q.get('chamado') || 0) || null, anexosNovo = [], anexosResp = {};
+  $('voltar').href = CLI ? 'ClienteInicio.html' : 'Main.html';
+  $('quem').textContent = V.demo ? 'Demonstração' : (V.nome || '') + ' · ' + (CLI ? (V.empresaNome || '') : (V.contaNome || ''));
+
+  function msg(t, ok) { var m = $('msg'); m.hidden = !t; m.className = 'msg ' + (ok ? 'ok' : 'erro'); m.textContent = t || ''; if (t) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function data(t) { if (!t) return '—'; var d = new Date(t * 1000); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR').slice(0, 5); }
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function api(m, c, b) { return fetch(SERV + c, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'Sem resposta do servidor do Vincula. Ele está ligado?' }; }); }
+  function stTag(s) { return '<span class="tag s-' + String(s).replace(/ /g, '-') + '">' + esc(s) + '</span>'; }
+
+  // ---------------- central de ajuda (artigos) ----------------
+  var KB = [
+    ['Primeiros passos', 'Começando no Vincula', 'ambos', 'inicio comecar primeiro uso configurar', '<ol><li>Cadastre a empresa (CNPJ, regime e endereço) em Configurações.</li><li>Envie o certificado digital A1 (.pfx) e a senha em Configurações › Certificado e emissão.</li><li>Cadastre os produtos com NCM em Produtos e estoque › Cadastros.</li><li>Abra o caixa no PDV e faça a primeira venda.</li></ol>Na tela Início há a lista "Primeiros passos" que marca o que já foi feito.'],
+    ['Primeiros passos', 'Atalhos de teclado', 'ambos', 'atalho teclado tecla rapido alt', 'Aperte <b>?</b> em qualquer tela para ver todos. Os principais: <b>Alt+1…9</b> abre os grupos do menu, <b>Alt+S</b> abre o Suporte, <b>/</b> busca telas, <b>F2</b> cria um novo registro e <b>Esc</b> fecha janelas.' + (CLI ? ' Na empresa: <b>Alt+V</b> PDV, <b>Alt+O</b> orçamento, <b>Alt+N</b> notas, <b>Alt+G</b> financeiro.' : ' No escritório: <b>Alt+P</b> pendências, <b>Alt+T</b> tarefas, <b>Alt+R</b> arquivos recebidos, <b>Alt+M</b> fiscal.')],
+    ['Primeiros passos', 'Mudar o menu (lateral ou superior)', 'ambos', 'menu lateral superior barra favoritos', 'Em Configurações há o cartão <b>Aparência do menu</b>: escolha menu lateral (estilo Conta Azul) ou superior (estilo Bling). A estrela ao lado de cada rotina adiciona aos Favoritos.'],
+    ['Acesso e logins', 'Esqueci a senha ou quero trocar', 'ambos', 'senha login esqueci trocar entrar acesso', 'Para trocar: Configurações › Logins de acesso › Trocar minha senha. Se esqueceu, peça a quem administra a conta (ou ao seu contador) para criar uma senha provisória, ou abra um chamado.'],
+    ['Acesso e logins', 'Criar login para outra pessoa', 'ambos', 'usuario login funcionario equipe criar acesso', 'Em <b>Logins de acesso</b>, preencha nome, e-mail e uma senha provisória e clique em Criar login. ' + (CLI ? 'A pessoa vê só a sua empresa.' : 'Escolha "Cliente" para dar acesso a uma empresa, ou "Equipe do escritório" para alguém da contabilidade.')],
+    ['Acesso e logins', '"Servidor do Vincula desligado"', 'ambos', 'servidor desligado conexao erro nao conecta offline', 'Enquanto o Vincula roda no computador do escritório, o servidor precisa estar aberto: no computador do servidor, dê dois cliques em <b>INICIAR-SERVIDOR.bat</b> e deixe a janela preta aberta. Depois clique em "Tentar de novo".'],
+    ['Notas fiscais', 'Enviar o certificado digital A1', 'ambos', 'certificado digital pfx a1 senha enviar', '<ol><li>Configurações › Certificado e emissão.</li><li>Escolha o arquivo .pfx e digite a senha.</li><li>Clique em Validar e salvar.</li></ol>O certificado fica guardado criptografado no servidor e vale para todos os usuários. Não precisa instalar no computador nem no celular.'],
+    ['Notas fiscais', 'Configurar o CSC para emitir NFC-e', 'ambos', 'csc nfce cupom token sefaz', 'O CSC (ID e código) é gerado no portal da SEFAZ do seu estado. Informe em Configurações › Emissão de notas e clique em Salvar emissão. Sem o CSC a NFC-e não é emitida.'],
+    ['Notas fiscais', 'NF-e ou NFC-e rejeitada', 'ambos', 'rejeicao rejeitada nota recusada ncm erro sefaz 778', 'A mensagem mostra o código da SEFAZ. Os mais comuns:<ol><li><b>NCM inválido (778)</b>: corrija o NCM do produto em Cadastros.</li><li><b>Endereço do emitente</b>: complete rua, bairro e código IBGE em Configurações.</li><li><b>Certificado vencido</b>: envie o certificado novo.</li></ol>Se continuar, abra um chamado com um print da mensagem.'],
+    ['Vendas e caixa', 'Abrir e fechar o caixa (PDV)', 'cli', 'caixa pdv abrir fechar sangria suprimento troco', 'Em Frente de caixa (PDV), clique em Abrir caixa e informe o troco. Durante o dia registre sangrias e suprimentos em "Caixa do dia". No fim, conte o dinheiro e clique em Fechar: o sistema mostra a diferença.'],
+    ['Vendas e caixa', 'Fazer orçamento e transformar em pedido', 'cli', 'orcamento pedido venda converter cliente', 'Em Vendas › Orçamento / pedido, escolha o cliente, adicione os itens e salve como orçamento. Quando o cliente aprovar, abra o orçamento e clique em Transformar em pedido: o estoque é reservado e a nota pode ser emitida.'],
+    ['Produtos e estoque', 'Cadastrar produto com NCM', 'ambos', 'produto cadastro ncm cest gtin estoque', 'Em Produtos e estoque › Cadastros, clique em Novo produto. Preencha nome, unidade, preço e o NCM (8 números). Sem NCM a nota é rejeitada.'],
+    ['Financeiro', 'Contas a pagar e a receber', 'cli', 'financeiro conta pagar receber baixa boleto', 'Em Financeiro › Contas, lance a conta com vencimento e valor. Quando pagar ou receber, clique em Baixar. As vendas a prazo geram as parcelas sozinhas. A contabilidade não vê o seu financeiro.'],
+    ['Contabilidade', 'Enviar SPED e arquivos à contabilidade', 'cli', 'sped efd arquivo enviar contabilidade obrigacao fiscal', 'Em Contabilidade › Impostos e obrigações aparecem só as obrigações do seu regime. Clique em Gerar e enviar: o arquivo chega direto na caixa da contabilidade.'],
+    ['Contabilidade', 'Vincular minha empresa a uma contabilidade', 'cli', 'vincular contabilidade contador codigo anexar', 'Em Configurações › Logins de acesso, clique em <b>Gerar código de vínculo</b> e passe o código ao seu contador. Ele anexa a sua empresa e todo o histórico vai junto. Financeiro, vendas e orçamentos continuam privados.'],
+    ['Clientes do escritório', 'Anexar empresa que já usa o Vincula', 'cont', 'anexar cliente codigo vinculo empresa importar', 'Peça à empresa o código de vínculo (ela gera em Logins de acesso). Em Gestão do escritório › Logins de clientes e equipe, digite o código em "Anexar cliente". A empresa entra na sua base com o histórico.'],
+    ['Clientes do escritório', 'O que a contabilidade vê de cada cliente', 'cont', 'privacidade financeiro vendas acesso cliente contador', 'O escritório vê notas, impostos, cadastros fiscais, inventário e os arquivos enviados. <b>Não vê</b> financeiro, caixa, vendas, orçamentos, compras e indicadores de gestão: são dados privados da empresa.'],
+    ['Clientes do escritório', 'Cobrar arquivos pendentes dos clientes', 'cont', 'cobrar pendente arquivo recebidos obrigacao cliente', 'Em Rotina do escritório › Arquivos recebidos, aba Painel, clique em Cobrar todos os pendentes. Cada cliente recebe o pedido no sininho.'],
+    ['Assinatura', 'Plano, pagamento e nota da assinatura', 'ambos', 'assinatura plano pagamento cobranca boleto cancelar', 'Para dúvidas de plano, pagamento ou cancelamento, abra um chamado do tipo "Assinatura e pagamento". Respondemos no horário de atendimento.']
+  ];
+  function artigosPara() { return KB.filter(function (a) { return a[2] === 'ambos' || a[2] === (CLI ? 'cli' : 'cont'); }); }
+  function artHTML(a, i) { return '<div class="art"><button aria-expanded="false" data-art="' + i + '"><span style="color:#0E7C6B">▸</span>' + esc(a[1]) + '<span class="tag" style="margin-left:auto">' + esc(a[0]) + '</span></button><div class="corpo" hidden>' + a[4] + '</div></div>'; }
+  function buscarArtigos(t, max) {
+    var p = norm(t).split(/\s+/).filter(function (w) { return w.length > 2; });
+    if (!p.length) return [];
+    return artigosPara().map(function (a) { var alvo = norm(a[1] + ' ' + a[3] + ' ' + a[0]); var n = p.filter(function (w) { return alvo.indexOf(w) >= 0; }).length; return [n, a]; })
+      .filter(function (x) { return x[0] > 0; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, max || 5).map(function (x) { return x[1]; });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-art]'); if (!b) return;
+    var c = b.nextElementSibling; c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); b.firstChild.textContent = c.hidden ? '▸' : '▾';
+  });
+  $('busca').oninput = function () {
+    var r = buscarArtigos(this.value, 5);
+    $('busca-res').innerHTML = this.value.trim().length < 3 ? '' : (r.length ? r.map(function (a) { return artHTML(a, KB.indexOf(a)); }).join('') : '<p style="color:#fff">Não achei nada sobre isso.</p>') +
+      '<div><button class="bt bt2" type="button" id="b-nao-resolveu">Não resolveu? Abrir chamado</button></div>';
+    var b = $('b-nao-resolveu'); if (b) b.onclick = function () { $('n-assunto').value = $('busca').value; aba('novo'); $('n-texto').focus(); };
+  };
+  function kb() {
+    var grupos = {};
+    artigosPara().forEach(function (a) { (grupos[a[0]] = grupos[a[0]] || []).push(a); });
+    $('kb').innerHTML = Object.keys(grupos).map(function (g) { return '<div style="display:flex;flex-direction:column;gap:8px"><h3>' + esc(g) + '</h3>' + grupos[g].map(function (a) { return artHTML(a, KB.indexOf(a)); }).join('') + '</div>'; }).join('') +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="bt bt2" href="Tutorial.html">Tutorial completo</a><button class="bt bt2" type="button" onclick="window.VinculaAtalhos ? VinculaAtalhos() : alert(\'Aperte ? em qualquer tela do sistema\')">Ver atalhos de teclado</button></div>';
+  }
+
+  // ---------------- abas ----------------
+  function aba(n) {
+    ['chamados', 'novo', 'ajuda'].forEach(function (x) { $('a-' + x).setAttribute('aria-selected', x === n); $('p-' + x).hidden = x !== n; });
+    if (n === 'novo') setTimeout(function () { $('n-assunto').focus(); }, 50);
+  }
+  ['chamados', 'novo', 'ajuda'].forEach(function (x) { $('a-' + x).onclick = function () { aba(x); }; });
+
+  // ---------------- anexos ----------------
+  function lerArquivos(lista, destino, depois) {
+    Array.prototype.slice.call(lista).forEach(function (f) {
+      if (destino.length >= 5) return msg('Até 5 arquivos por mensagem.');
+      if (f.size > 3 * 1024 * 1024) return msg('"' + f.name + '" passa de 3 MB.');
+      var r = new FileReader();
+      r.onload = function () { destino.push({ nome: f.name || ('print-' + new Date().toISOString().slice(11, 19).replace(/:/g, '') + '.png'), dados: r.result }); depois(); };
+      r.readAsDataURL(f);
+    });
+  }
+  function chips(el, lista, re) { el.innerHTML = lista.map(function (a, i) { return '<span>📎 ' + esc(a.nome) + '<button type="button" aria-label="Tirar ' + esc(a.nome) + '" data-i="' + i + '">×</button></span>'; }).join(''); el.onclick = function (ev) { var b = ev.target.closest('[data-i]'); if (!b) return; lista.splice(+b.dataset.i, 1); re(); }; }
+  function chipsNovo() { chips($('n-chips'), anexosNovo, chipsNovo); }
+  $('n-arq').onchange = function () { lerArquivos(this.files, anexosNovo, chipsNovo); this.value = ''; };
+  var drop = $('drop');
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('sobre'); };
+  drop.ondragleave = function () { drop.classList.remove('sobre'); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove('sobre'); lerArquivos(e.dataTransfer.files, anexosNovo, chipsNovo); };
+  document.addEventListener('paste', function (e) {
+    var fs = Array.prototype.slice.call((e.clipboardData || {}).files || []); if (!fs.length) return;
+    var alvo = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.resp;
+    if (alvo) { anexosResp[alvo] = anexosResp[alvo] || []; lerArquivos(fs, anexosResp[alvo], function () { desenhar(); }); }
+    else if (!$('p-novo').hidden) lerArquivos(fs, anexosNovo, chipsNovo);
+  });
+  function anexosHTML(l) { return l && l.length ? '<div class="anx">' + l.map(function (a) { return /^data:image\//.test(a.dados) ? '<a href="' + a.dados + '" download="' + esc(a.nome) + '" title="Baixar ' + esc(a.nome) + '"><img src="' + a.dados + '" alt="' + esc(a.nome) + '"></a>' : '<a href="' + a.dados + '" download="' + esc(a.nome) + '">📎 ' + esc(a.nome) + '</a>'; }).join('') + '</div>' : ''; }
+
+  // ---------------- abrir chamado ----------------
+  var TELAS = CLI ? ['Não sei / geral', 'Início', 'Frente de caixa (PDV)', 'Notas fiscais', 'Orçamento / pedido de venda', 'Funil e Kanban (CRM)', 'Produtos e cadastros', 'Estoque', 'Compras', 'Financeiro', 'Impostos e envio à contabilidade', 'Relatórios', 'Configurações', 'Certificado e emissão', 'Logins de acesso']
+    : ['Não sei / geral', 'Início', 'Pendências', 'Tarefas e prazos', 'Arquivos recebidos', 'Atendimento aos clientes', 'Fiscal e obrigações', 'Notas fiscais', 'Contábil', 'Exportação contábil', 'Empresas clientes', 'Certificado e emissão', 'Financeiro do escritório', 'Logins de clientes e equipe'];
+  var origem = q.get('origem') || '';
+  $('n-mod').innerHTML = TELAS.map(function (t) { return '<option>' + esc(t) + '</option>'; }).join('') + (origem ? '<option selected>Tela: ' + esc(origem) + '</option>' : '');
+  var MODELOS = { 'Erro no sistema': 'O que eu estava fazendo:\n\nO que eu esperava que acontecesse:\n\nO que apareceu (copie a mensagem de erro):\n', 'Emissão de notas (NF-e, NFC-e, NFS-e)': 'Tipo de nota e número:\n\nMensagem da SEFAZ (código e motivo):\n', 'Sugestão de melhoria': 'O que você gostaria que o sistema fizesse:\n\nComo isso ajudaria no seu dia a dia:\n' };
+  function slaTxt() { var h = SLA[$('n-pri').value] || 9; $('sla-txt').textContent = 'Primeira resposta em até ' + h + ' horas úteis (' + (CFG.horario || 'segunda a sexta, 8h às 18h') + ').'; }
+  $('n-pri').onchange = slaTxt;
+  $('n-cat').onchange = function () { var t = $('n-texto'); if (!t.value.trim() || Object.keys(MODELOS).some(function (k) { return t.value === MODELOS[k]; })) t.value = MODELOS[this.value] || ''; };
+  $('n-assunto').oninput = function () {
+    var r = buscarArtigos(this.value, 3);
+    $('sugestoes').hidden = !r.length;
+    $('sugestoes').innerHTML = '<b style="font-size:13px;color:#0A5F52">Talvez isto resolva:</b>' + r.map(function (a) { return artHTML(a, KB.indexOf(a)); }).join('');
+  };
+  $('b-limpar').onclick = function () { ['n-assunto', 'n-texto', 'n-cc'].forEach(function (i) { $(i).value = ''; }); anexosNovo = []; chipsNovo(); $('sugestoes').hidden = true; };
+  $('b-abrir').onclick = function () {
+    var b = this; b.disabled = true;
+    var tec = $('n-tec').checked ? { navegador: navigator.userAgent, tela: origem || document.referrer.split('/').pop() || '', largura: window.innerWidth + 'x' + window.innerHeight, servidor: SERV, papel: V.papel, conta: V.contaNome, hora: new Date().toString() } : {};
+    api('POST', '/suporte', { assunto: $('n-assunto').value, categoria: $('n-cat').value, modulo: $('n-mod').value, prioridade: $('n-pri').value, texto: $('n-texto').value, cc: $('n-cc').value, anexos: anexosNovo, tecnico: tec }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) return msg(r.erro);
+      msg('Chamado aberto. Protocolo ' + r.protocolo + '. A resposta aparece em "Meus chamados" e no sininho.', true);
+      $('b-limpar').onclick(); aberto = r.id; aba('chamados'); carregar();
+    });
+  };
+
+  // ---------------- lista (cliente e equipe) ----------------
+  function prazoTxt(c) {
+    if (c.primeira_resposta) return 'Respondido em ' + data(c.primeira_resposta);
+    if (c.status === 'Resolvido' || c.status === 'Fechado') return '';
+    return (c.atrasado ? '<b style="color:#B45309">Prazo estourado</b> · era até ' : 'Resposta até ') + data(c.prazo);
+  }
+  function itemHTML(c) {
+    var ab = aberto === c.id;
+    var urg = c.prioridade === 'Alta' ? '<span class="tag" style="background:#FDECEA;color:#9B1C1C">Urgente</span>' : '';
+    var ouv = c.ouvidoria ? '<span class="tag" style="background:#3D1B5C;color:#fff">Ouvidoria</span>' : '';
+    var novo = c.novo ? '<span class="tag" style="background:#0E7C6B;color:#fff">' + (EQ ? 'Cliente respondeu' : 'Nova resposta') + '</span>' : '';
+    var quem = EQ ? '<div style="font-size:13px;color:#5A6B78">' + esc(c.conta_nome) + (c.empresa ? ' · ' + esc(c.empresa) : '') + ' · ' + esc(c.usuario_nome) + ' &lt;' + esc(c.email) + '&gt;' + (c.responsavel ? ' · com <b>' + esc(c.responsavel) + '</b>' : ' · <i>sem responsável</i>') + '</div>' : '';
+    var h = '<div class="item' + (c.novo ? ' novo' : '') + (c.atrasado ? ' atraso' : '') + '"><button class="cab" data-abrir="' + c.id + '" aria-expanded="' + ab + '">' +
+      '<span style="font-weight:700;color:#5A6B78;font-size:13px">' + c.protocolo + '</span><span style="font-weight:700;font-size:15px;flex:1 1 220px">' + esc(c.assunto) + '</span>' + novo + stTag(c.status) + urg + ouv +
+      '<span style="width:100%;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#5A6B78"><span>' + esc(c.categoria) + (c.modulo ? ' · ' + esc(c.modulo) : '') + '</span><span>Aberto em ' + data(c.criado) + '</span><span>' + prazoTxt(c) + '</span></span></button>' + quem;
+    if (!ab) return h + '</div>';
+    if (c.status === 'Aguardando você' && !EQ) h += '<div class="aviso">O suporte está aguardando uma resposta sua para continuar.</div>';
+    h += '<div class="conversa">' + c.mensagens.map(function (m) {
+      var cl = m.interna ? 'b-int' : m.equipe ? 'b-eq' : 'b-cli';
+      return '<div class="balao ' + cl + '"><b>' + esc(m.de) + '</b>' + (m.interna ? ' · <i>nota interna (o cliente não vê)</i>' : '') + ' · <span style="color:#5A6B78;font-size:12px">' + data(m.quando) + '</span>' + (m.texto ? '<br>' + esc(m.texto) : '') + anexosHTML(m.anexos) + '</div>';
+    }).join('') + '</div>';
+    if (EQ && c.tecnico && Object.keys(c.tecnico).length) h += '<details style="font-size:13px;color:#5A6B78"><summary style="cursor:pointer">Informações técnicas enviadas</summary><pre style="white-space:pre-wrap;font-size:12px">' + esc(JSON.stringify(c.tecnico, null, 2)) + '</pre></details>';
+    if (EQ && c.cc) h += '<p style="font-size:13px">Avisar também: ' + esc(c.cc) + '</p>';
+    var fechado = c.status === 'Fechado';
+    if (!fechado || EQ) {
+      var rp = anexosResp[c.id] || [];
+      h += '<label>' + (EQ ? 'Responder ao cliente' : 'Escrever no chamado') + '<textarea data-resp="' + c.id + '" placeholder="' + (EQ ? 'Sua resposta…' : 'Mais informações, ou responda ao suporte… (Ctrl+V cola prints)') + '"></textarea></label>' +
+        '<div class="chips" data-chips="' + c.id + '">' + rp.map(function (a, i) { return '<span>📎 ' + esc(a.nome) + '<button type="button" data-tira="' + c.id + ':' + i + '" aria-label="Tirar">×</button></span>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">';
+      if (EQ) {
+        h += '<select data-pronta="' + c.id + '" aria-label="Resposta pronta" style="flex:0 1 200px"><option value="">Respostas prontas…</option>' + (CFG.respostas || []).map(function (r, i) { return '<option value="' + i + '">' + esc(r[0]) + '</option>'; }).join('') + '</select>' +
+          '<select data-pos="' + c.id + '" aria-label="Situação depois de enviar" style="flex:0 1 210px"><option value="Respondido">Enviar como: Respondido</option><option value="Aguardando você">Enviar e aguardar cliente</option><option value="Resolvido">Enviar e marcar resolvido</option></select>' +
+          '<label style="flex-direction:row;align-items:center;gap:6px;font-weight:500"><input type="checkbox" data-int="' + c.id + '" style="min-height:0;width:18px;height:18px"> Nota interna</label>';
+      }
+      h += '<label class="bt bt2" style="flex-direction:row;cursor:pointer">📎 Anexar<input type="file" multiple class="sr" data-arq="' + c.id + '" accept="image/*,.pdf,.xml,.txt,.csv"></label>' +
+        '<button class="bt" data-env="' + c.id + '">Enviar</button>';
+      if (!EQ && c.status !== 'Resolvido') h += '<button class="bt bt2" data-st="' + c.id + ':Resolvido">Meu problema foi resolvido</button>';
+      if (!EQ && c.status === 'Resolvido') h += '<button class="bt bt2" data-st="' + c.id + ':Aberto">Reabrir</button>';
+      if (EQ) h += (c.responsavel === V.nome ? '' : '<button class="bt bt2" data-assumir="' + c.id + '">Assumir</button>') +
+        '<select data-mudapri="' + c.id + '" aria-label="Urgência" style="flex:0 1 150px">' + ['Alta', 'Normal', 'Baixa'].map(function (p) { return '<option' + (p === c.prioridade ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>' +
+        '<select data-mudast="' + c.id + '" aria-label="Situação" style="flex:0 1 170px">' + ['Aberto', 'Em análise', 'Aguardando você', 'Respondido', 'Resolvido', 'Fechado'].map(function (p) { return '<option' + (p === c.status ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select>';
+      h += '</div>';
+    } else h += '<p>Este chamado foi fechado. Se o problema voltou, abra um novo citando o protocolo ' + c.protocolo + '.</p>';
+    if (!EQ && (c.status === 'Resolvido' || c.status === 'Fechado')) {
+      if (!c.avaliacao) h += '<div style="border-top:1px solid #E4E9EE;padding-top:12px;display:flex;flex-direction:column;gap:8px"><b>Como foi o atendimento?</b><div class="estrelas" data-estrelas="' + c.id + '" role="radiogroup" aria-label="Nota de 1 a 5">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" aria-label="' + n + ' estrela' + (n > 1 ? 's' : '') + '" data-nota="' + n + '">★</button>'; }).join('') + '</div><input data-coment="' + c.id + '" placeholder="Comentário (opcional)"><div><button class="bt" data-avaliar="' + c.id + '">Enviar avaliação</button></div></div>';
+      else h += '<p>Sua avaliação: ' + '★'.repeat(c.avaliacao) + '☆'.repeat(5 - c.avaliacao) + (c.avaliacao_coment ? ' · “' + esc(c.avaliacao_coment) + '”' : '') + '</p>';
+    }
+    if (!EQ && !c.ouvidoria && (c.status === 'Resolvido' || c.status === 'Fechado' || (c.avaliacao && c.avaliacao <= 2))) h += '<div><button class="bt bt3" data-ouv="' + c.id + '">Não fiquei satisfeito · falar com a ouvidoria</button></div>';
+    if (EQ && c.avaliacao) h += '<p>Avaliação do cliente: ' + '★'.repeat(c.avaliacao) + '☆'.repeat(5 - c.avaliacao) + (c.avaliacao_coment ? ' · “' + esc(c.avaliacao_coment) + '”' : '') + '</p>';
+    return h + '</div>';
+  }
+  function filtrar() {
+    if (EQ) {
+      var b = norm($('ef-busca').value), s = $('ef-status').value, x = $('ef-extra').value;
+      return dados.filter(function (c) {
+        if (s === 'abertos' && (c.status === 'Resolvido' || c.status === 'Fechado')) return false;
+        if (s && s !== 'abertos' && c.status !== s) return false;
+        if (x === 'atrasados' && !c.atrasado) return false; if (x === 'alta' && c.prioridade !== 'Alta') return false; if (x === 'ouvidoria' && !c.ouvidoria) return false;
+        if (x === 'meus' && c.responsavel !== V.nome) return false; if (x === 'semdono' && c.responsavel) return false;
+        return !b || norm(c.protocolo + ' ' + c.assunto + ' ' + c.conta_nome + ' ' + c.email + ' ' + c.empresa).indexOf(b) >= 0;
+      }).sort(function (a, b) { return (b.atrasado - a.atrasado) || (b.ouvidoria || 0) - (a.ouvidoria || 0) || (b.novo - a.novo) || ((a.prazo || 0) - (b.prazo || 0)); });
+    }
+    var bb = norm($('f-busca').value), ss = $('f-status').value;
+    return dados.filter(function (c) {
+      if (ss === 'abertos' && (c.status === 'Resolvido' || c.status === 'Fechado')) return false;
+      if (ss && ss !== 'abertos' && c.status !== ss) return false;
+      return !bb || norm(c.protocolo + ' ' + c.assunto).indexOf(bb) >= 0;
+    });
+  }
+  function desenhar() {
+    var l = filtrar(), alvo = EQ ? $('elista') : $('lista');
+    var foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.resp : null, txt = foco ? document.activeElement.value : '';
+    var rascunhos = {}; document.querySelectorAll('[data-resp]').forEach(function (t) { rascunhos[t.dataset.resp] = t.value; });
+    alvo.innerHTML = l.length ? l.map(itemHTML).join('') : '<p>' + (dados.length ? 'Nenhum chamado com este filtro.' : (EQ ? 'Nenhum chamado ainda.' : 'Você ainda não abriu chamados. Se precisar, use "Abrir chamado".')) + '</p>';
+    document.querySelectorAll('[data-resp]').forEach(function (t) { if (rascunhos[t.dataset.resp]) t.value = rascunhos[t.dataset.resp]; });
+    if (foco) { var t = document.querySelector('[data-resp="' + foco + '"]'); if (t) { t.focus(); t.value = txt; } }
+    if (!EQ) { var n = dados.filter(function (c) { return c.novo; }).length; $('n-novos').innerHTML = n ? '<span class="tag" style="background:#0E7C6B;color:#fff">' + n + '</span>' : ''; }
+  }
+  function metricas(m) {
+    if (!m) return;
+    var card = function (v, t, cor) { return '<div><b style="color:' + (cor || '#14212B') + '">' + v + '</b><span>' + t + '</span></div>'; };
+    $('metricas').innerHTML = card(m.abertos, 'Em andamento') + card(m.atrasados, 'Prazo estourado', m.atrasados ? '#B45309' : '') + card(m.aguardandoEquipe, 'Esperando a equipe') + card(m.ouvidoria, 'Ouvidoria', m.ouvidoria ? '#6B21A8' : '') +
+      card(m.tempoResposta == null ? '—' : m.tempoResposta + ' h', 'Tempo médio da 1ª resposta') + card(m.satisfacao == null ? '—' : m.satisfacao + ' ★', 'Satisfação (' + m.avaliacoes + ' avaliações)') + card(m.total, 'Chamados no total');
+  }
+  function canais() {
+    var c = CFG, h = '';
+    h += '<button class="canal" type="button" id="cn-novo"><b>📝 Abrir chamado</b><span>Recebemos a qualquer hora. Respondemos no horário de atendimento.</span></button>';
+    if (c.whatsapp) h += '<a class="canal" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(c.whatsapp).replace(/\D/g, '')) + '?text=' + encodeURIComponent('Olá! Sou ' + (V.nome || '') + ' (' + (CLI ? V.empresaNome : V.contaNome) + ') e preciso de ajuda com o Vincula.') + '"><b>💬 WhatsApp</b><span>' + esc(c.horario) + '</span></a>';
+    if (c.telefone) h += '<a class="canal" href="tel:' + esc(String(c.telefone).replace(/[^\d+]/g, '')) + '"><b>📞 ' + esc(c.telefone) + '</b><span>' + esc(c.horario) + '</span></a>';
+    if (c.email) h += '<a class="canal" href="mailto:' + esc(c.email) + '"><b>✉️ E-mail</b><span>' + esc(c.email) + '</span></a>';
+    h += '<div class="canal" id="cn-status"><b>Situação do sistema</b><span>Verificando…</span></div>';
+    $('canais').innerHTML = h;
+    $('cn-novo').onclick = function () { aba('novo'); };
+    fetch(SERV + '/status').then(function (r) { return r.json(); }).then(function (s) {
+      var certs = s.empresas || [], venc = certs.filter(function (x) { return x.dias != null && x.dias < 30; });
+      $('cn-status').innerHTML = '<b>🟢 Sistema funcionando</b><span>Servidor ' + esc(s.versao || '') + ' · ' + (s.ambiente === 'homologacao' ? 'notas em homologação' : 'produção') + (certs.length ? ' · ' + certs.length + ' certificado(s)' : '') + (venc.length ? '<br><b style="color:#B45309">Certificado vence em ' + venc[0].dias + ' dias</b>' : '') + '</span>';
+    }).catch(function () { $('cn-status').innerHTML = '<b>🔴 Servidor sem resposta</b><span>Abra o INICIAR-SERVIDOR.bat no computador do servidor.</span>'; });
+  }
+  function carregar() {
+    return api('GET', '/suporte?todos=1').then(function (r) {
+      if (!r.ok) return msg(r.erro);
+      EQ = r.equipe; dados = r.chamados; CFG = r.config || {}; SLA = r.sla || SLA;
+      if (CFG.aviso) { $('aviso-geral').hidden = false; $('aviso-geral').textContent = '⚠ ' + CFG.aviso; } else $('aviso-geral').hidden = true;
+      if (EQ) {
+        $('area-cliente').hidden = true; $('area-equipe').hidden = false; $('titulo').textContent = 'Suporte Vincula · painel da equipe'; metricas(r.metricas);
+        if (!carregar.cfgFeito) { carregar.cfgFeito = true; $('c-whats').value = CFG.whatsapp || ''; $('c-tel').value = CFG.telefone || ''; $('c-mail').value = CFG.email || ''; $('c-hor').value = CFG.horario || ''; $('c-aviso').value = CFG.aviso || ''; $('c-resp').value = (CFG.respostas || []).map(function (x) { return x[0] + ' | ' + x[1]; }).join('\n'); }
+      } else if (!carregar.canais) { carregar.canais = true; canais(); slaTxt(); }
+      desenhar();
+      try { localStorage.setItem('vincula_suporte_novos', String(dados.filter(function (c) { return c.novo; }).length)); } catch (e) {}
+    });
+  }
+
+  // ---------------- ações ----------------
+  document.addEventListener('change', function (ev) {
+    var t = ev.target, d = t.dataset || {};
+    if (d.arq) { anexosResp[d.arq] = anexosResp[d.arq] || []; lerArquivos(t.files, anexosResp[d.arq], desenhar); }
+    if (d.pronta && t.value !== '') { var ta = document.querySelector('[data-resp="' + d.pronta + '"]'); var r = (CFG.respostas || [])[+t.value]; if (ta && r) ta.value = (ta.value ? ta.value + '\n\n' : '') + r[1]; t.value = ''; }
+    if (d.mudapri) acao(+d.mudapri, { prioridade: t.value });
+    if (d.mudast) acao(+d.mudast, { status: t.value });
+  });
+  function acao(id, corpo, ok) { return api('POST', '/suporte/' + id, corpo).then(function (r) { if (!r.ok) return msg(r.erro); msg(ok || '', !!ok); return carregar(); }); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
+    if (d.abrir) { var id = +d.abrir; aberto = aberto === id ? null : id; var c = dados.find(function (x) { return x.id === id; }); if (aberto && c && c.novo) { c.novo = false; api('POST', '/suporte/' + id, { visto: true }); } desenhar(); return; }
+    if (d.tira) { var p = d.tira.split(':'); anexosResp[p[0]].splice(+p[1], 1); desenhar(); return; }
+    if (d.env) {
+      var t = document.querySelector('[data-resp="' + d.env + '"]'), ax = anexosResp[d.env] || [];
+      if (!t.value.trim() && !ax.length) return msg('Escreva a mensagem ou anexe um arquivo.');
+      var corpo = { texto: t.value, anexos: ax };
+      if (EQ) { corpo.interna = document.querySelector('[data-int="' + d.env + '"]').checked; if (!corpo.interna) corpo.status = document.querySelector('[data-pos="' + d.env + '"]').value; }
+      b.disabled = true;
+      acao(+d.env, corpo, 'Mensagem enviada.').then(function () { anexosResp[d.env] = []; var t2 = document.querySelector('[data-resp="' + d.env + '"]'); if (t2) t2.value = ''; desenhar(); });
+      return;
+    }
+    if (d.st) { var s = d.st.split(':'); acao(+s[0], { status: s[1] }, s[1] === 'Resolvido' ? 'Que bom! Chamado marcado como resolvido. Conte como foi o atendimento.' : 'Chamado reaberto.'); return; }
+    if (d.assumir) { acao(+d.assumir, { assumir: true }, 'Chamado assumido por você.'); return; }
+    if (d.nota) { var g = b.parentNode; g.dataset.nota = d.nota; Array.prototype.forEach.call(g.children, function (x) { var on = +x.dataset.nota <= +d.nota; x.classList.toggle('on', on); x.setAttribute('aria-checked', x === b); }); return; }
+    if (d.avaliar) { var n = document.querySelector('[data-estrelas="' + d.avaliar + '"]').dataset.nota; if (!n) return msg('Escolha de 1 a 5 estrelas.'); acao(+d.avaliar, { avaliacao: +n, comentario: document.querySelector('[data-coment="' + d.avaliar + '"]').value }, 'Obrigado pela avaliação!'); return; }
+    if (d.ouv) { var m = prompt('Conte o que aconteceu. A ouvidoria revisa o atendimento e responde com prioridade:'); if (m === null) return; acao(+d.ouv, { ouvidoria: true, texto: m }, 'Pedido enviado à ouvidoria. Respondemos com prioridade.'); return; }
+  });
+  ['f-busca', 'f-status', 'ef-busca', 'ef-status', 'ef-extra'].forEach(function (i) { $(i).addEventListener('input', desenhar); });
+  ['e-fila', 'e-cfg'].forEach(function (x) { $(x).onclick = function () { $('e-fila').setAttribute('aria-selected', x === 'e-fila'); $('e-cfg').setAttribute('aria-selected', x === 'e-cfg'); $('ep-fila').hidden = x !== 'e-fila'; $('ep-cfg').hidden = x !== 'e-cfg'; }; });
+  $('b-cfg').onclick = function () {
+    var resp = $('c-resp').value.split('\n').map(function (l) { var p = l.split('|'); return [p[0].trim(), p.slice(1).join('|').trim()]; }).filter(function (x) { return x[0] && x[1]; });
+    api('POST', '/suporte/config', { whatsapp: $('c-whats').value, telefone: $('c-tel').value, email: $('c-mail').value, horario: $('c-hor').value, aviso: $('c-aviso').value, respostas: resp }).then(function (r) { if (!r.ok) return msg(r.erro); CFG = r.config; msg('Configuração salva.', true); carregar(); });
+  };
+
+  if (V.demo) {
+    kb(); $('canais').innerHTML = '<div class="canal"><b>Modo demonstração</b><span>Para abrir chamados, entre com a sua conta.</span></div>';
+    $('p-chamados').innerHTML = '<p>Na demonstração não é possível abrir chamados. A central de ajuda funciona normalmente.</p>'; $('a-novo').hidden = true; aba('ajuda'); return;
+  }
+  kb();
+  if (q.get('novo')) aba('novo'); else if (location.hash === '#ajuda') aba('ajuda');
+  carregar();
+  setInterval(function () { if (!document.querySelector('[data-resp]:focus')) carregar(); }, 30000);
+})();
+</script>
+<script src="atalhos.js"></script>
+</body>
+</html>
