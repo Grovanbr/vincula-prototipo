@@ -113,6 +113,7 @@ h1{letter-spacing:-.02em}
       <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Contabilidade</span></button>
       <a href="ClienteIntegracao.html">Minha contabilidade</a>
       <a href="ClienteFiscal.html">Impostos e obrigações</a>
+      <a href="ClienteAtendimento.html">Atendimento e comunicados</a>
     </div>
     <div class="vn-sub" id="vn-sub-relatorios" data-vn-sub="relatorios" role="region" aria-label="Relatórios">
       <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Relatórios</span></button>
@@ -782,7 +783,15 @@ class Component extends DCLogic {
         { id: 'formas', label: 'Formas de pagamento e categorias', kind: 'crud', novo: '+ Nova forma / categoria',
           cols: [{ k: 'nome', label: 'Nome', f: 'forte' }, { k: 'tipo', label: 'Tipo' }, { k: 'taxa', label: 'Taxa', f: 'pct' }, { k: 'prazo', label: 'Recebe em (dias)', f: 'num' }],
           campos: [{ k: 'nome', label: 'Nome' }, { k: 'tipo', label: 'Tipo', tipo: 'sel', opcoes: ['Forma de pagamento', 'Categoria de receita', 'Categoria de despesa', 'Conta financeira'] }, { k: 'taxa', label: 'Taxa (%)', tipo: 'num', padrao: 0 }, { k: 'prazo', label: 'Prazo de recebimento (dias)', tipo: 'num', padrao: 0 }],
-          seed: [['Pix', 'Forma de pagamento', 0, 0], ['Cartão de crédito', 'Forma de pagamento', 3.2, 30], ['Cartão de débito', 'Forma de pagamento', 1.4, 1], ['Boleto', 'Forma de pagamento', 0, 2], ['Dinheiro', 'Forma de pagamento', 0, 0], ['Vendas', 'Categoria de receita', 0, 0], ['Serviços', 'Categoria de receita', 0, 0], ['Matéria-prima', 'Categoria de despesa', 0, 0], ['Aluguel', 'Categoria de despesa', 0, 0], ['Energia', 'Categoria de despesa', 0, 0], ['Impostos', 'Categoria de despesa', 0, 0]].map((x, i) => ({ id: 'fp' + i, nome: x[0], tipo: x[1], taxa: x[2], prazo: x[3] })) }
+          seed: [['Pix', 'Forma de pagamento', 0, 0], ['Cartão de crédito', 'Forma de pagamento', 3.2, 30], ['Cartão de débito', 'Forma de pagamento', 1.4, 1], ['Boleto', 'Forma de pagamento', 0, 2], ['Dinheiro', 'Forma de pagamento', 0, 0], ['Vendas', 'Categoria de receita', 0, 0], ['Serviços', 'Categoria de receita', 0, 0], ['Matéria-prima', 'Categoria de despesa', 0, 0], ['Aluguel', 'Categoria de despesa', 0, 0], ['Energia', 'Categoria de despesa', 0, 0], ['Impostos', 'Categoria de despesa', 0, 0]].map((x, i) => ({ id: 'fp' + i, nome: x[0], tipo: x[1], taxa: x[2], prazo: x[3] })) },
+
+        { id: 'aprovacoes', label: 'Aprovação de pagamentos', kind: 'crud', novo: '+ Solicitar pagamento',
+          desc: 'Contas acima do limite esperam o responsável aprovar antes de pagar. O aprovador também pode aprovar pelo WhatsApp (no sistema real).',
+          cols: [{ k: 'desc', label: 'Conta', f: 'forte' }, { k: 'pessoa', label: 'Favorecido' }, { k: 'valor', label: 'Valor', f: 'moeda' }, { k: 'venc', label: 'Vencimento' }, { k: 'quem', label: 'Pedido por' }, { k: 'status', label: 'Situação', f: 'status' }],
+          campos: [{ k: 'desc', label: 'Descrição' }, { k: 'pessoa', label: 'Favorecido' }, { k: 'cat', label: 'Categoria', tipo: 'sel', opcoes: ['Matéria-prima', 'Aluguel', 'Energia', 'Serviços tomados', 'Outras despesas'] }, { k: 'valor', label: 'Valor (R$)', tipo: 'num' }, { k: 'venc', label: 'Vencimento', padrao: () => this.maisDias(7) }],
+          aoCriar: (f) => { f.quem = this.usuario(); f.status = Number(f.valor) > 3000 ? 'Aguardando aprovação' : 'Aprovado'; if (f.status === 'Aprovado') this.lancar('Despesa', f.desc, f.pessoa, f.cat, f.venc, Number(f.valor), false); },
+          acoes: [{ label: 'Aprovar', quando: (r) => r.status === 'Aguardando aprovação', fazer: (r) => { r.status = 'Aprovado'; r.aprovador = this.usuario(); this.lancar('Despesa', r.desc, r.pessoa, r.cat, r.venc, Number(r.valor), false); return 'Aprovado: lançado no contas a pagar.'; } }, { label: 'Reprovar', quando: (r) => r.status === 'Aguardando aprovação', fazer: (r) => { r.status = 'Reprovado'; return 'Pagamento reprovado.'; } }, { label: 'Pedir pelo WhatsApp', quando: (r) => r.status === 'Aguardando aprovação', fazer: (r) => { window.open('https://wa.me/?text=' + encodeURIComponent('Aprovar pagamento? ' + r.desc + ' · ' + r.pessoa + ' · ' + this.fmt(r.valor) + ' · vence ' + r.venc), '_blank'); return 'Pedido de aprovação aberto no WhatsApp.'; } }],
+          seed: [{ id: 'ap1', desc: 'Compra de madeira (lote dezembro)', pessoa: 'Madeireira Sul Ltda', cat: 'Matéria-prima', valor: 4900, venc: '10/12/2026', quem: 'João (produção)', status: 'Aguardando aprovação' }] }
       ]
     };
   }
@@ -798,5 +807,6 @@ DC.start(Component);
 <script src="branding.js"></script>
 <script src="notificacoes.js"></script>
 <script src="menu.js"></script>
+<script src="ajuda.js"></script>
 </body>
 </html>

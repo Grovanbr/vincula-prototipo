@@ -79,6 +79,7 @@ h1{letter-spacing:-.02em}
       <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Escritório</span></button>
       <a href="Pendencias.html">Pendências de todas <span style="margin-left:auto;background:#D97706;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px">7</span></a>
       <a href="Recebidos.html">Arquivos dos clientes</a>
+      <a href="Atendimento.html">Atendimento aos clientes</a>
       <a class="on" aria-current="page" href="Rotina.html">Rotina e tarefas</a>
       <a href="FinEscritorio.html">Financeiro do escritório</a>
       <a href="Usuarios.html">Usuários e permissões</a>
@@ -826,7 +827,20 @@ class Component extends DCLogic {
           cols: [{ k: 'data', label: 'Data' }, { k: 'empresa', label: 'Empresa', f: 'forte' }, { k: 'canal', label: 'Canal' }, { k: 'assunto', label: 'Assunto' }, { k: 'resp', label: 'Atendido por' }, { k: 'status', label: 'Situação', f: 'status' }],
           campos: [{ k: 'empresa', label: 'Empresa', tipo: 'sel', opcoes: () => this.emps() }, { k: 'canal', label: 'Canal', tipo: 'sel', opcoes: ['WhatsApp', 'Telefone', 'E-mail', 'Presencial', 'Chat do sistema'] }, { k: 'assunto', label: 'Assunto' }, { k: 'resp', label: 'Atendido por', tipo: 'sel', opcoes: () => this.equipe() }, { k: 'status', label: 'Situação', tipo: 'sel', opcoes: ['Resolvido', 'Em aberto'] }],
           aoCriar: (f) => { f.data = this.hoje(); },
-          seed: [{ id: 'at1', data: '01/12/2026', empresa: 'Marcenaria Ipê Ltda', canal: 'WhatsApp', assunto: 'Dúvida sobre DIFAL em venda para SP', resp: 'Lucas Prado', status: 'Resolvido' }] }
+          seed: [{ id: 'at1', data: '01/12/2026', empresa: 'Marcenaria Ipê Ltda', canal: 'WhatsApp', assunto: 'Dúvida sobre DIFAL em venda para SP', resp: 'Lucas Prado', status: 'Resolvido' }] },
+
+        { id: 'envioguias', label: 'Envio de guias', kind: 'report', desc: 'Guias em aberto de todas as empresas. Envie cada uma pelo WhatsApp com a mensagem pronta (no sistema real, envio automático e confirmação de leitura).',
+          gerar: () => { const rows = []; this.lista().forEach((e) => { const g = this.db('m_guias_' + e.id, e.id === 'ipe' ? [{ guia: 'DAS', comp: '11/2026', valor: 598.2, venc: '20/12/2026', status: 'A pagar' }] : []); g.filter((x) => x.status === 'A pagar').forEach((x) => rows.push({ e, x })); }); return { titulo: 'Guias para enviar aos clientes', cols: ['Empresa', 'Guia', 'Competência', 'Valor', 'Vencimento', 'Enviar'], fmts: ['forte', null, null, 'moeda', null, null],
+            rows: rows.map((r) => [r.e.nome, r.x.guia, r.x.comp, r.x.valor, r.x.venc, { v: 'WhatsApp →', style: 'color:#146C2E;font-weight:700' }]),
+            botoes: rows.length ? [{ label: 'Enviar todas pelo WhatsApp', fn: () => { rows.slice(0, 3).forEach((r) => window.open('https://wa.me/?text=' + encodeURIComponent('Olá, ' + r.e.nome + '! Segue a guia ' + r.x.guia + ' ' + r.x.comp + ' de ' + this.fmt(r.x.valor) + ', vencimento ' + r.x.venc + '. Ela também está no sistema em Impostos e guias.'), '_blank')); this.audit('Enviou ' + rows.length + ' guias'); return rows.length + ' guias enviadas (abrimos o WhatsApp das 3 primeiras nesta demonstração).'; } }] : [], nota: rows.length ? '' : 'Nenhuma guia em aberto.' }; } },
+        { id: 'processos', label: 'Processos societários', kind: 'kanban', campo: 'etapa', valor: 'honorario', etapas: ['Documentos', 'Junta / Receita', 'Inscrições e alvarás', 'Concluído'],
+          desc: 'Abertura, alteração contratual e baixa de empresas, com cada etapa e o honorário do serviço.',
+          card: (r) => ({ titulo: r.tipo + ' · ' + r.empresa, sub: r.resp + ' · prazo ' + r.prazo + (r.obs ? ' · ' + r.obs : ''), valor: this.fmt(r.honorario), cor: r.etapa === 'Concluído' ? '#0E7C6B' : '#D97706' }),
+          extras: [{ label: 'Faturar serviço', quando: (r) => r.etapa === 'Concluído' && !r.faturado, fazer: (r) => { const t = this.db('m_titulos_escritorio', []); t.unshift({ id: 'ps' + Date.now(), tipo: 'Receber', desc: r.tipo + ' (serviço extra)', pessoa: r.empresa, cat: 'Serviços extras', venc: this.maisDias(10), valor: Number(r.honorario), status: 'Em aberto' }); this.dbSet('m_titulos_escritorio', t); r.faturado = true; return 'Honorário lançado no Financeiro do escritório.'; } }],
+          seed: [{ id: 'pz1', tipo: 'Abertura de filial', empresa: 'Mercado Bom Preço Ltda', resp: 'Ana Ribeiro', prazo: '20/12/2026', honorario: 1200, etapa: 'Junta / Receita', obs: 'aguardando viabilidade' }, { id: 'pz2', tipo: 'Alteração contratual', empresa: 'Ana Souza Arquitetura', resp: 'Beatriz Lima', prazo: '15/12/2026', honorario: 650, etapa: 'Documentos', obs: 'entrada de sócio' }, { id: 'pz3', tipo: 'Baixa de MEI', empresa: 'Rafael Lima Fotografia', resp: 'Lucas Prado', prazo: '10/12/2026', honorario: 300, etapa: 'Documentos', obs: 'vai virar ME' }] },
+        { id: 'produtividade', label: 'Produtividade da equipe', kind: 'report',
+          gerar: () => { const t = this.col('tarefas'); const h = this.col('horas'); return { titulo: 'Carga e entregas por pessoa', cols: ['Pessoa', 'Tarefas abertas', 'Atrasadas', 'Concluídas', 'Horas no mês', 'Situação'], fmts: ['forte', 'num', 'num', 'num', 'num', 'status'],
+            rows: this.equipe().map((p) => { const m = t.filter((x) => x.resp === p); const ab = m.filter((x) => x.etapa !== 'Concluída'); const at = ab.filter((x) => (this.dias(x.prazo) || 0) < 0).length; return [p, ab.length, at, m.length - ab.length, h.filter((x) => x.resp === p).reduce((a, x) => a + Number(x.horas || 0), 0), at > 2 || ab.length > 12 ? 'Sobrecarregado' : 'Ok']; }), nota: 'Quem está "Sobrecarregado" pode ter tarefas redistribuídas no Kanban (edite o responsável).' }; } }
       ]
     };
   }
@@ -844,5 +858,6 @@ DC.start(Component);
 <script src="branding.js"></script>
 <script src="notificacoes.js"></script>
 <script src="menu.js"></script>
+<script src="ajuda.js"></script>
 </body>
 </html>

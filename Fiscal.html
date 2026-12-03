@@ -79,6 +79,7 @@ h1{letter-spacing:-.02em}
       <button type="button" class="vn-volta" data-vn-fechar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>Escritório</span></button>
       <a href="Pendencias.html">Pendências de todas <span style="margin-left:auto;background:#D97706;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px">7</span></a>
       <a href="Recebidos.html">Arquivos dos clientes</a>
+      <a href="Atendimento.html">Atendimento aos clientes</a>
       <a href="Rotina.html">Rotina e tarefas</a>
       <a href="FinEscritorio.html">Financeiro do escritório</a>
       <a href="Usuarios.html">Usuários e permissões</a>
@@ -765,6 +766,7 @@ class Component extends DCLogic {
   }
 
 //@include _fiscal_comum.js
+  chamado(assunto, msg, extra) { const l = this.db('m_chamados_escritorio', null) || []; const n = '#' + (Math.max(502, ...l.map((x) => parseInt(String(x.num).replace(/\D/g, ''), 10) || 0)) + 1); l.unshift(Object.assign({ id: 'c' + Date.now(), num: n, empresaId: this.empresaId(), empresa: this.empresa().nome, assunto, msg, resposta: '', data: this.hoje(), status: 'Aberto' }, extra || {})); this.dbSet('m_chamados_escritorio', l); }
   cfg() {
     const reg = this.empresa().regime; const simples = reg === 'Simples Nacional' || reg === 'MEI';
     const cnpj = this.empresa().cnpj.replace(/\D/g, '');
@@ -807,7 +809,9 @@ class Component extends DCLogic {
           acoes: [
             { label: 'Baixar guia', fazer: (r) => { this.baixar(r.guia.replace(/\W+/g, '-') + '-' + String(r.comp).replace('/', '-') + '.txt', 'GUIA ' + r.guia + ' (DEMONSTRAÇÃO · SEM VALOR)\nContribuinte: ' + this.empresa().nome + ' · ' + this.empresa().cnpj + '\nCompetência: ' + r.comp + '\nVencimento: ' + r.venc + '\nValor: ' + this.fmt(r.valor) + '\nCódigo de barras: 8580000' + String(Math.round(r.valor * 100)).padStart(11, '0') + ' 0328' + cnpj.slice(0, 8)); return 'Guia baixada.'; } },
             { label: 'Lançar no financeiro', quando: (r) => r.status === 'A pagar', fazer: (r) => { this.lancar('Despesa', r.guia + ' ' + r.comp, 'Receita Federal / SEFAZ', 'Impostos', r.venc, Number(r.valor), false); r.status = 'Lançada'; return 'Conta a pagar criada no Financeiro.'; } },
-            { label: 'Marcar paga', quando: (r) => r.status !== 'Paga', fazer: (r) => { r.status = 'Paga'; r.pago = this.hoje(); return r.guia + ' marcada como paga.'; } }
+            { label: 'Marcar paga', quando: (r) => r.status !== 'Paga', fazer: (r) => { r.status = 'Paga'; r.pago = this.hoje(); return r.guia + ' marcada como paga.'; } },
+            { label: 'Enviar comprovante', quando: (r) => this.CLI && r.status === 'Paga' && !r.comprovante, fazer: (r) => { r.comprovante = this.hoje(); this.chamado('Comprovante de pagamento', 'Comprovante da guia ' + r.guia + ' ' + r.comp + ' (' + this.fmt(r.valor) + ') pago em ' + (r.pago || this.hoje()) + '.'); return 'Comprovante enviado à contabilidade.'; } },
+            { label: 'Pedir recálculo', quando: (r) => this.CLI && r.status !== 'Paga' && (this.dias(r.venc) || 0) < 0, fazer: (r) => { this.chamado('Recálculo de guia vencida', 'A guia ' + r.guia + ' ' + r.comp + ' venceu em ' + r.venc + '. Podem recalcular?', { comp: r.comp, valor: r.valor }); r.status = 'Recálculo pedido'; return 'Pedido de recálculo enviado. A guia nova aparece aqui quando o contador responder.'; } }
           ],
           seed: [{ id: 'gd1', guia: 'DAS', comp: '10/2026', valor: 512.4, venc: '20/11/2026', status: 'Paga' }, { id: 'gd2', guia: 'DAS', comp: '11/2026', valor: 598.2, venc: '20/12/2026', status: 'A pagar' }, { id: 'gd3', guia: 'GNRE DIFAL', comp: '11/2026', valor: 86.4, venc: '10/12/2026', status: 'A pagar', uf: 'SP' }] },
         { id: 'entradas', label: 'Notas de entrada (XML)', kind: 'crud', novo: '+ Lançar nota de entrada',
@@ -841,7 +845,7 @@ class Component extends DCLogic {
           arquivos: () => { const env = this.envios(); return this.obrigacoes().map((o) => { const x = env[o.id]; return { nome: o.nome, desc: o.oque + ' · ' + o.per + ' · prazo: ' + o.prazo + (o.cond ? ' · ' + o.cond : ''),
             status: x ? (x.transmitido ? '✔ Transmitido pela contabilidade em ' + x.transmitido : '✔ Gerado e enviado à contabilidade em ' + x.quando + ' por ' + x.quem) : (this.CLI ? 'Ainda não gerado neste mês' : 'Aguardando o cliente gerar'),
             botao: this.CLI ? 'Gerar e enviar à contabilidade' : (x && !x.transmitido ? 'Baixar e marcar transmitido' : 'Gerar / baixar'),
-            gerar: () => { const env2 = this.envios(); const f = o.gerar(); if (this.CLI) { env2[o.id] = { quando: this.hoje(), quem: this.usuario() }; this.audit('Gerou e enviou ' + o.nome); const rc = this.db('m_recebidos_escritorio', []); const e = this.empresa(); rc.unshift({ id: 'rc' + Date.now(), quando: this.hoje() + ' ' + new Date().toLocaleTimeString('pt-BR').slice(0, 5), empresaId: e.id, empresa: e.nome, regime: e.regime, obrig: o.nome, arquivo: f.nome, txt: f.txt, mime: f.mime || '', status: 'Recebido', obs: '' }); this.dbSet('m_recebidos_escritorio', rc); this.state.msg = o.nome + ' gerado e enviado à contabilidade.'; } else { env2[o.id] = Object.assign({ quando: this.hoje(), quem: this.usuario() }, env2[o.id] || {}, { transmitido: this.hoje() }); this.audit('Transmitiu ' + o.nome); const rc = this.db('m_recebidos_escritorio', null); if (rc) { rc.forEach((x) => { if (x.empresaId === this.empresaId() && x.obrig === o.nome) { x.status = 'Transmitido'; x.obs = 'Transmitido em ' + this.hoje(); } }); this.dbSet('m_recebidos_escritorio', rc); } this.state.msg = o.nome + ' baixado e marcado como transmitido.'; } this.dbSet('obrig_' + this.empresaId(), env2); return f; } }; }); } },
+            gerar: () => { const env2 = this.envios(); const f = o.gerar(); if (this.CLI) { env2[o.id] = { quando: this.hoje(), quem: this.usuario() }; this.audit('Gerou e enviou ' + o.nome); const rc = this.db('m_recebidos_escritorio', []); const e = this.empresa(); rc.unshift({ id: 'rc' + Date.now(), quando: this.hoje() + ' ' + new Date().toLocaleTimeString('pt-BR').slice(0, 5), empresaId: e.id, empresa: e.nome, regime: e.regime, obrig: o.nome, arquivo: f.nome, txt: f.txt, mime: f.mime || '', status: 'Recebido', obs: '' }); this.dbSet('m_recebidos_escritorio', rc); const tf = this.db('m_tarefas_escritorio', null); if (tf) { let k = 0; tf.forEach((t) => { if (t.empresa === e.nome && t.etapa !== 'Concluída' && String(t.tarefa).indexOf(o.nome) === 0) { t.etapa = 'Concluída'; k++; } }); if (k) this.dbSet('m_tarefas_escritorio', tf); } this.state.msg = o.nome + ' gerado e enviado à contabilidade.'; } else { env2[o.id] = Object.assign({ quando: this.hoje(), quem: this.usuario() }, env2[o.id] || {}, { transmitido: this.hoje() }); this.audit('Transmitiu ' + o.nome); const rc = this.db('m_recebidos_escritorio', null); if (rc) { rc.forEach((x) => { if (x.empresaId === this.empresaId() && x.obrig === o.nome) { x.status = 'Transmitido'; x.obs = 'Transmitido em ' + this.hoje(); } }); this.dbSet('m_recebidos_escritorio', rc); } this.state.msg = o.nome + ' baixado e marcado como transmitido.'; } this.dbSet('obrig_' + this.empresaId(), env2); return f; } }; }); } },
         { id: 'calendario', label: 'Calendário de obrigações', kind: 'report',
           gerar: () => { const env = this.envios(); const ob = this.obrigacoes(); return { titulo: 'Obrigações de ' + this.empresa().nome + ' · ' + reg + ' · ' + this.empresa().uf, cols: ['Obrigação', 'Periodicidade', 'Prazo', 'Quando se aplica', 'Situação'], fmts: ['forte', null, null, null, 'status'],
             rows: ob.map((o) => { const x = env[o.id]; return [o.nome, o.per, o.prazo, o.cond || 'Sempre', x ? (x.transmitido ? 'Transmitido' : 'Enviado à contabilidade') : 'Pendente']; }),
@@ -863,5 +867,6 @@ DC.start(Component);
 <script src="branding.js"></script>
 <script src="notificacoes.js"></script>
 <script src="menu.js"></script>
+<script src="ajuda.js"></script>
 </body>
 </html>
