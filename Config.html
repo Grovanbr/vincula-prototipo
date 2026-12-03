@@ -161,7 +161,7 @@ h1{letter-spacing:-.02em}
               <template data-if="temLogo"><img src="{{c.logo}}" alt="" style="width:100%;height:100%;object-fit:contain"></template>
               <template data-if="semLogo"><span style="font-weight:800;color:#0B2239">{{iniciais}}</span></template>
             </div>
-            <div><div style="font-weight:800;font-size:17px">{{c.nome}}</div><div style="font-size:12px;color:#5A6B78">Área do cliente</div></div>
+            <div><div style="font-weight:800;font-size:17px">{{nomePrevia}}</div><div style="font-size:12px;color:#5A6B78">Área do cliente</div></div>
           </div>
           <div style="height:40px;border:1px solid #CBD4DB;border-radius:8px"></div>
           <div style="height:40px;border:1px solid #CBD4DB;border-radius:8px"></div>
@@ -363,13 +363,14 @@ class Component extends DCLogic {
 
   constructor(p) { super(p); this.state = { c: null, salvo: false }; }
   _rv() {
-    const padrao = { nome: 'Escritório Exemplo', cnpj: '00.000.000/0001-00', crc: 'MG-000000/O', email: 'contato@escritorio-exemplo.com.br', whats: '(37) 90000-0000', cidade: 'Pompéu / MG', logo: '', usuario: 'Ana Ribeiro', cargo: 'Contadora' };
+    const padrao = { nome: '', cnpj: '', crc: '', email: '', whats: '', cidade: '', logo: '', usuario: '', cargo: '' };
     const c = this.state.c || Object.assign({}, padrao, this.db('escritorio', {}));
     const set = (k, v) => this.setState({ c: Object.assign({}, c, { [k]: v }), salvo: false });
     const f = {};
     ['nome', 'cnpj', 'crc', 'email', 'whats', 'cidade', 'usuario', 'cargo'].forEach((k) => { f[k] = (e) => set(k, e.target.value); });
-    const iniciais = (c.nome || 'EE').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'EE';
+    const iniciais = (c.nome || 'Sua Contabilidade').split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || 'SC';
     return {
+      nomePrevia: c.nome || 'Sua Contabilidade',
       resetAberto: !!this.state.resetAberto, resetFeito: !!this.state.resetFeito,
       pedirReset: () => this.setState({ resetAberto: true, resetFeito: false }), naoReset: () => this.setState({ resetAberto: false }),
       reset: () => { try { const ks = []; for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.filter((k) => /^vincula_/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (x) {} this.setState({ resetAberto: false, resetFeito: true, c: null }); try { if (window.VinculaMarca) window.VinculaMarca(); } catch (x) {} },
@@ -393,5 +394,6 @@ DC.start(Component);
 <script src="menu.js"></script>
 <script src="ajuda.js"></script>
 <script src="atalhos.js"></script>
+<script src="suporte-menu.js"></script>
 </body>
 </html>

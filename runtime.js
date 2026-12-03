@@ -54,6 +54,8 @@ const DC = {
     this.walk(n, ctx);
     if (n.tagName === 'SELECT' && n.hasAttribute('value')) n.value = n.getAttribute('value');
   },
+  // filhos que vieram do modelo da tela (ignora cartões injetados por menu.js, ajuda.js etc.)
+  filhos(p) { return Array.prototype.filter.call(p.childNodes, (c) => !(c.nodeType === 1 && c.hasAttribute('data-externo'))); },
   render() {
     const root = document.getElementById('dc-root');
     if (!root || !this.comp) return;
@@ -61,7 +63,7 @@ const DC = {
     let path = null, s0 = null, s1 = null;
     if (act && act !== root && root.contains(act)) {
       path = []; let n = act;
-      while (n && n !== root) { path.unshift(Array.prototype.indexOf.call(n.parentNode.childNodes, n)); n = n.parentNode; }
+      while (n && n !== root) { path.unshift(DC.filhos(n.parentNode).indexOf(n)); n = n.parentNode; }
       try { s0 = act.selectionStart; s1 = act.selectionEnd; } catch (x) {}
     }
     const oldSel = Array.prototype.map.call(root.querySelectorAll('select'), (s) => s.value);
@@ -75,7 +77,7 @@ const DC = {
     if (newChk.length === oldChk.length) newChk.forEach((c, i) => { if (!c.hasAttribute('checked')) c.checked = oldChk[i]; });
     if (path) {
       let n = root;
-      for (const i of path) { n = n && n.childNodes[i]; }
+      for (const i of path) { n = n && DC.filhos(n)[i]; }
       if (n && n.focus && (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA' || n.tagName === 'SELECT')) {
         n.focus();
         try { if (s0 != null) n.setSelectionRange(s0, s1); } catch (x) {}

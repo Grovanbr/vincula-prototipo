@@ -86,6 +86,17 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
 
     <div class="canais" id="canais"></div>
 
+    <section id="s-acesso" hidden style="gap:10px">
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:28px" aria-hidden="true">🛡️</span>
+        <div style="flex:1 1 260px"><h2>Usuário de suporte</h2><p>Quando ligado, a equipe do Vincula consegue entrar no seu sistema, ver o mesmo que você e resolver o chamado mais rápido. Desligado, ninguém do suporte acessa.</p></div>
+        <label style="flex-direction:row;align-items:center;gap:8px;font-size:14px" id="ac-horas-l">Liberar por <select id="ac-horas" style="min-height:40px"><option value="24">24 horas</option><option value="72">3 dias</option><option value="168" selected>7 dias</option><option value="8760">até eu desligar</option></select></label>
+        <button class="bt" id="ac-bt" type="button"></button>
+      </div>
+      <div id="ac-estado" style="font-weight:700;font-size:14px"></div>
+      <details><summary style="cursor:pointer;font-size:14px;color:#3D4D59">Histórico de acessos</summary><div id="ac-hist" style="font-size:13px;color:#3D4D59;display:flex;flex-direction:column;gap:4px;margin-top:8px"></div></details>
+    </section>
+
     <div class="abas" role="tablist" aria-label="Suporte">
       <button role="tab" id="a-chamados" aria-selected="true">Meus chamados <span id="n-novos"></span></button>
       <button role="tab" id="a-novo" aria-selected="false">Abrir chamado</button>
@@ -118,6 +129,7 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
       <div class="grade">
         <label>Avisar também (e-mail, opcional)<input id="n-cc" type="email" placeholder="ex.: financeiro@minhaempresa.com.br"></label>
       </div>
+      <label id="n-lib-l" style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:500"><input type="checkbox" id="n-lib" style="min-height:0;width:18px;height:18px;margin-top:2px"> Ativar o usuário de suporte por 7 dias, para a equipe entrar no meu sistema e resolver mais rápido.</label>
       <label style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:500"><input type="checkbox" id="n-tec" checked style="min-height:0;width:18px;height:18px;margin-top:2px"> Enviar informações técnicas para agilizar (navegador, tela de onde veio, versão do servidor). Nenhum dado financeiro é enviado.</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="bt" id="b-abrir">Abrir chamado</button><button class="bt bt2" id="b-limpar" type="button">Limpar</button></div>
     </section>
@@ -276,6 +288,7 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
     api('POST', '/suporte', { assunto: $('n-assunto').value, categoria: $('n-cat').value, modulo: $('n-mod').value, prioridade: $('n-pri').value, texto: $('n-texto').value, cc: $('n-cc').value, anexos: anexosNovo, tecnico: tec }).then(function (r) {
       b.disabled = false;
       if (!r.ok) return msg(r.erro);
+      if ($('n-lib').checked) { api('POST', '/suporte/acesso', { ativo: true, horas: 168 }).then(function (x) { if (x.ok) { ACESSO = x; desenharAcesso(); } }); $('n-lib').checked = false; }
       msg('Chamado aberto. Protocolo ' + r.protocolo + '. A resposta aparece em "Meus chamados" e no sininho.', true);
       $('b-limpar').onclick(); aberto = r.id; aba('chamados'); carregar();
     });
@@ -297,6 +310,9 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
       '<span style="font-weight:700;color:#5A6B78;font-size:13px">' + c.protocolo + '</span><span style="font-weight:700;font-size:15px;flex:1 1 220px">' + esc(c.assunto) + '</span>' + novo + stTag(c.status) + urg + ouv +
       '<span style="width:100%;display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:#5A6B78"><span>' + esc(c.categoria) + (c.modulo ? ' · ' + esc(c.modulo) : '') + '</span><span>Aberto em ' + data(c.criado) + '</span><span>' + prazoTxt(c) + '</span></span></button>' + quem;
     if (!ab) return h + '</div>';
+    if (EQ) h += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:' + (c.acessoAte ? '#F0FAF8' : '#F7F8FA') + ';border-radius:10px;padding:10px 12px"><span style="font-size:14px;font-weight:700;flex:1 1 220px">' +
+      (c.acessoAte ? '🛡️ Usuário de suporte ligado até ' + data(c.acessoAte) : '🔒 Usuário de suporte desligado: sem acesso ao sistema do cliente') + '</span>' +
+      (c.acessoAte ? '<button class="bt" data-entrar="' + c.id + '">Entrar na conta do cliente</button>' : '<button class="bt bt2" data-pedir="' + c.id + '">Pedir para ativar o acesso</button>') + '</div>';
     if (c.status === 'Aguardando você' && !EQ) h += '<div class="aviso">O suporte está aguardando uma resposta sua para continuar.</div>';
     h += '<div class="conversa">' + c.mensagens.map(function (m) {
       var cl = m.interna ? 'b-int' : m.equipe ? 'b-eq' : 'b-cli';
@@ -379,8 +395,25 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
       $('cn-status').innerHTML = '<b>🟢 Sistema funcionando</b><span>Servidor ' + esc(s.versao || '') + ' · ' + (s.ambiente === 'homologacao' ? 'notas em homologação' : 'produção') + (certs.length ? ' · ' + certs.length + ' certificado(s)' : '') + (venc.length ? '<br><b style="color:#B45309">Certificado vence em ' + venc[0].dias + ' dias</b>' : '') + '</span>';
     }).catch(function () { $('cn-status').innerHTML = '<b>🔴 Servidor sem resposta</b><span>Abra o INICIAR-SERVIDOR.bat no computador do servidor.</span>'; });
   }
+  var ACESSO = null;
+  function dataH(t) { var d = new Date(t * 1000); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR').slice(0, 5); }
+  function desenharAcesso() {
+    var A = ACESSO; if (!A || V.suporte) { $('s-acesso').hidden = true; return; }
+    $('s-acesso').hidden = false;
+    $('ac-bt').textContent = A.ativo ? 'Desligar o usuário de suporte' : 'Ativar o usuário de suporte';
+    $('ac-bt').className = 'bt' + (A.ativo ? ' bt3' : '');
+    $('ac-horas-l').hidden = A.ativo;
+    $('ac-estado').innerHTML = A.ativo ? '<span style="color:#0A5F52">● Ligado' + (A.ate - Date.now() / 1000 < 300 * 86400 ? ' até ' + dataH(A.ate) : ' até você desligar') + (A.por ? ' · por ' + esc(A.por) : '') + '</span>' : '<span style="color:#5A6B78">○ Desligado · o suporte não acessa o seu sistema</span>';
+    $('ac-hist').innerHTML = (A.historico || []).length ? A.historico.map(function (h) { return '<div>' + dataH(h.quando) + ' · <b>' + esc(h.quem) + '</b> · ' + esc(h.acao) + '</div>'; }).join('') : '<div>Nenhum acesso registrado.</div>';
+    $('n-lib-l').hidden = A.ativo;
+  }
+  function mudarAcesso(ativo, horas) {
+    return api('POST', '/suporte/acesso', { ativo: ativo, horas: horas }).then(function (r) { if (!r.ok) return msg(r.erro); ACESSO = r; desenharAcesso(); msg(ativo ? 'Usuário de suporte ativado.' : 'Usuário de suporte desligado. Ninguém do suporte acessa o seu sistema.', true); });
+  }
+  $('ac-bt').onclick = function () { mudarAcesso(!(ACESSO && ACESSO.ativo), +$('ac-horas').value); };
   function carregar() {
     return api('GET', '/suporte?todos=1').then(function (r) {
+      if (r.acesso) { ACESSO = r.acesso; desenharAcesso(); }
       if (!r.ok) return msg(r.erro);
       EQ = r.equipe; dados = r.chamados; CFG = r.config || {}; SLA = r.sla || SLA;
       if (CFG.aviso) { $('aviso-geral').hidden = false; $('aviso-geral').textContent = '⚠ ' + CFG.aviso; } else $('aviso-geral').hidden = true;
@@ -417,6 +450,18 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
     }
     if (d.st) { var s = d.st.split(':'); acao(+s[0], { status: s[1] }, s[1] === 'Resolvido' ? 'Que bom! Chamado marcado como resolvido. Conte como foi o atendimento.' : 'Chamado reaberto.'); return; }
     if (d.assumir) { acao(+d.assumir, { assumir: true }, 'Chamado assumido por você.'); return; }
+    if (d.pedir) { acao(+d.pedir, { texto: 'Para analisarmos direto no seu sistema, precisamos que você ative o usuário de suporte: clique no botão de ajuda (?) no topo do sistema e ligue "Ativar o usuário de suporte". Você pode desligar quando quiser. Assim que ativar, responda aqui.', status: 'Aguardando você' }, 'Pedido enviado ao cliente. O chamado ficou "Aguardando você".'); return; }
+    if (d.entrar) {
+      var janela = window.open('about:blank', '_blank');
+      api('POST', '/suporte/' + d.entrar + '/entrar').then(function (r) {
+        if (!r.ok) { if (janela) janela.close(); return msg(r.erro); }
+        var pacote = btoa(unescape(encodeURIComponent(JSON.stringify({ token: r.token, usuario: r.usuario, servidor: SERV }))));
+        var url = (r.usuario.cliente ? 'ClienteInicio' : 'Main') + '.html#suporte=' + pacote;
+        if (janela) janela.location = url; else location.href = url;
+        msg('Abrimos a conta do cliente em outra aba. Tudo o que você fizer lá fica registrado.', true);
+      });
+      return;
+    }
     if (d.nota) { var g = b.parentNode; g.dataset.nota = d.nota; Array.prototype.forEach.call(g.children, function (x) { var on = +x.dataset.nota <= +d.nota; x.classList.toggle('on', on); x.setAttribute('aria-checked', x === b); }); return; }
     if (d.avaliar) { var n = document.querySelector('[data-estrelas="' + d.avaliar + '"]').dataset.nota; if (!n) return msg('Escolha de 1 a 5 estrelas.'); acao(+d.avaliar, { avaliacao: +n, comentario: document.querySelector('[data-coment="' + d.avaliar + '"]').value }, 'Obrigado pela avaliação!'); return; }
     if (d.ouv) { var m = prompt('Conte o que aconteceu. A ouvidoria revisa o atendimento e responde com prioridade:'); if (m === null) return; acao(+d.ouv, { ouvidoria: true, texto: m }, 'Pedido enviado à ouvidoria. Respondemos com prioridade.'); return; }
@@ -433,6 +478,7 @@ button.canal{font:inherit;text-align:left;cursor:pointer}
     $('p-chamados').innerHTML = '<p>Na demonstração não é possível abrir chamados. A central de ajuda funciona normalmente.</p>'; $('a-novo').hidden = true; aba('ajuda'); return;
   }
   kb();
+  if (q.get('encerrado')) msg('O acesso à conta do cliente terminou: o cliente desligou o usuário de suporte ou o tempo acabou.');
   if (q.get('novo')) aba('novo'); else if (location.hash === '#ajuda') aba('ajuda');
   carregar();
   setInterval(function () { if (!document.querySelector('[data-resp]:focus')) carregar(); }, 30000);

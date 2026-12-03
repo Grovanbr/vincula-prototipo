@@ -5,11 +5,28 @@
    3. tudo o que a tela grava vai automaticamente para o servidor (vale para todos os usuários e aparelhos);
    4. a contabilidade não abre as rotinas privadas das empresas (financeiro, vendas, orçamentos...). */
 (function () {
-  var LS = window.localStorage;
+  // ---------------- modo suporte (equipe Vincula dentro da conta do cliente) ----------------
+  // Usa o armazenamento só desta aba, para não misturar com a conta da própria equipe.
+  if (location.hash.indexOf('#suporte=') === 0) {
+    try { sessionStorage.setItem('vincula_sessao_sup', decodeURIComponent(escape(atob(location.hash.slice(9))))); } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+  }
+  var IMP = !!sessionStorage.getItem('vincula_sessao_sup');
+  if (IMP) {
+    var P = Storage.prototype, ss = window.sessionStorage, ls0 = window.localStorage;
+    var g = P.getItem, st = P.setItem, rm = P.removeItem, ky = P.key, ln = Object.getOwnPropertyDescriptor(P, 'length');
+    var alvo = function (o) { return o === ls0 ? ss : o; };
+    P.getItem = function (k) { return g.call(alvo(this), k); };
+    P.setItem = function (k, v) { return st.call(alvo(this), k, v); };
+    P.removeItem = function (k) { return rm.call(alvo(this), k); };
+    P.key = function (i) { return ky.call(alvo(this), i); };
+    Object.defineProperty(P, 'length', { configurable: true, get: function () { return ln.get.call(alvo(this)); } });
+  }
+  var LS = IMP ? window.sessionStorage : window.localStorage;
   var setOrig = Storage.prototype.setItem, remOrig = Storage.prototype.removeItem;
-  var LOCAL = /^vincula_(empresa|modo|menu_.*|favoritos_.*|passos_.*|suporte_.*|servidor|sessao)$/;
+  var LOCAL = /^vincula_(empresa|modo|menu_.*|favoritos_.*|passos_.*|suporte_.*|servidor|sessao|sessao_sup)$/;
   var ANTIGO = 'http://127.0.0.1:8787';
-  var SERV = (LS.getItem('vincula_servidor') || ANTIGO).replace(/\/+$/, '');
+  var SERV = (LS.getItem('vincula_servidor') || (IMP ? ((JSON.parse(sessionStorage.getItem('vincula_sessao_sup')) || {}).servidor) : '') || ANTIGO).replace(/\/+$/, '');
   var pagina = (location.pathname.split('/').pop() || 'index.html').replace('.html', '');
   var ehCliente = pagina.indexOf('Cliente') === 0;
   var PRIVADAS_CONT = ['PDV', 'NovaVenda', 'CRM', 'Venda', 'PosVenda', 'Expedicao', 'Faturamento', 'Servicos', 'EstoqueMais', 'Precificacao',
@@ -17,22 +34,18 @@
   var COMUNS = ['Acessos', 'Suporte'];
 
   function ler(k) { try { return JSON.parse(LS.getItem(k) || 'null'); } catch (e) { return null; } }
-  var S = ler('vincula_sessao');
+  var S = IMP ? ler('vincula_sessao_sup') : ler('vincula_sessao');
   function irLogin(motivo) {
     var dest = ehCliente ? 'LoginCliente.html' : 'Login.html';
     location.replace(dest + '?volta=' + encodeURIComponent(location.pathname.split('/').pop() + location.hash) + (motivo ? '&motivo=' + motivo : ''));
     throw new Error('Vincula: redirecionando para o login');
   }
-  function telaErro(titulo, texto) {
+  function telaErro(tipo) {
+    // não dá para trocar a página enquanto ela carrega: manda para uma tela que explica
     try { window.stop(); } catch (e) {}
-    document.open();
-    document.write('<!doctype html><meta charset="utf-8"><title>Vincula</title><body style="margin:0;font-family:system-ui,sans-serif;background:#0B2239;min-height:100vh;display:flex;align-items:center;justify-content:center">' +
-      '<div style="background:#fff;border-radius:16px;padding:32px;max-width:460px;margin:16px;display:flex;flex-direction:column;gap:14px;color:#14212B">' +
-      '<div style="font-weight:800;font-size:20px">' + titulo + '</div><div style="font-size:15px;line-height:1.5;color:#3D4D59">' + texto + '</div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap"><button onclick="location.reload()" style="background:#0E7C6B;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:700;font-size:15px;cursor:pointer">Tentar de novo</button>' +
-      '<button onclick="localStorage.removeItem(\'vincula_sessao\');location.href=\'' + (ehCliente ? 'LoginCliente' : 'Login') + '.html\'" style="background:#fff;color:#14212B;border:1px solid #CBD4DB;border-radius:8px;padding:12px 18px;font-weight:600;font-size:15px;cursor:pointer">Voltar ao login</button></div></div></body>');
-    document.close();
-    throw new Error('Vincula: ' + titulo);
+    if (tipo === 'suporte') { remOrig.call(LS, 'vincula_sessao_sup'); location.replace('Suporte.html?encerrado=1'); }
+    else location.replace((ehCliente ? 'LoginCliente' : 'Login') + '.html?motivo=servidor');
+    throw new Error('Vincula: ' + tipo);
   }
   function xhr(metodo, caminho, corpo) {
     var x = new XMLHttpRequest();
@@ -52,11 +65,11 @@
   } else {
     // ---------------- confere o login e baixa os dados ----------------
     var r = xhr('GET', '/auth/estado');
-    if (r.status === 0) telaErro('Servidor do Vincula desligado', 'Não consegui falar com o servidor (' + SERV + ').<br><br>No computador do servidor, abra <b>INICIAR-SERVIDOR.bat</b> e deixe a janela aberta. Depois clique em "Tentar de novo".');
-    if (!r.json || !r.json.logado) { remOrig.call(LS, 'vincula_sessao'); irLogin('expirou'); }
+    if (r.status === 0) telaErro('servidor');
+    if (!r.json || !r.json.logado) { if (IMP) telaErro('suporte'); remOrig.call(LS, 'vincula_sessao'); irLogin('expirou'); }
     var U = r.json.usuario;
     window.VSESSAO = U;
-    setOrig.call(LS, 'vincula_sessao', JSON.stringify({ token: S.token, usuario: U }));
+    if (!IMP) setOrig.call(LS, 'vincula_sessao', JSON.stringify({ token: S.token, usuario: U }));
 
     // cada um no seu lugar
     var cliente = U.cliente;
@@ -68,8 +81,8 @@
     if (cliente && U.empresa) setOrig.call(LS, 'vincula_empresa', U.empresa);
 
     var d = xhr('GET', '/dados');
-    if (d.status === 401) { remOrig.call(LS, 'vincula_sessao'); irLogin('expirou'); }
-    if (!d.json || !d.json.ok) telaErro('Não consegui carregar os dados', 'O servidor respondeu com erro. Tente de novo em instantes.');
+    if (d.status === 401) { if (IMP) telaErro('suporte'); remOrig.call(LS, 'vincula_sessao'); irLogin('expirou'); }
+    if (!d.json || !d.json.ok) telaErro('servidor');
     // troca os dados deste navegador pelos da conta (evita misturar contas no mesmo computador)
     var apagar = [];
     for (var i = 0; i < LS.length; i++) { var k = LS.key(i); if (k && k.indexOf('vincula_') === 0 && !LOCAL.test(k)) apagar.push(k); }
@@ -104,7 +117,7 @@
     window.addEventListener('pagehide', function () { if (Object.keys(fila).length) enviar(); });
 
     // ---------------- respostas do suporte Vincula (para o sininho) ----------------
-    function verSuporte() { fetch(SERV + '/suporte/novos', { headers: { Authorization: 'Bearer ' + S.token } }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { setOrig.call(LS, 'vincula_suporte_novos', String(j.n)); setOrig.call(LS, 'vincula_suporte_ult', String(j.ult || '')); } }).catch(function () {}); }
+    function verSuporte() { fetch(SERV + '/suporte/novos', { headers: { Authorization: 'Bearer ' + S.token } }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) { window.VSUP = j; setOrig.call(LS, 'vincula_suporte_novos', String(j.n)); setOrig.call(LS, 'vincula_suporte_ult', String(j.ult || '')); if (window.VinculaAjudaMenu) VinculaAjudaMenu.atualizar(); } }).catch(function () {}); }
     verSuporte(); setInterval(verSuporte, 60000);
 
     // ---------------- recebe o que outras pessoas mudaram ----------------
@@ -156,6 +169,20 @@
       if (sp[3]) sp[3].textContent = V.cliente ? (V.empresaNome || '') : (V.contaNome || '');
       if (V.avulsa) { a.href = 'Acessos.html'; a.title = 'Minha conta'; }
     }
+    if (V.suporte) {
+      var f = document.createElement('div');
+      f.setAttribute('role', 'status');
+      f.style.cssText = 'position:sticky;top:0;z-index:9000;background:#B45309;color:#fff;font-size:14px;font-weight:700;padding:8px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center';
+      f.innerHTML = '<span>🛟 Modo suporte · você está na conta de <u></u> como <i></i>. Tudo o que fizer fica registrado para o cliente.</span><button type="button" style="background:#fff;color:#7A3E06;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer">Sair do modo suporte</button>';
+      f.querySelector('u').textContent = V.cliente ? (V.empresaNome || V.contaNome) : V.contaNome;
+      f.querySelector('i').textContent = V.nome;
+      f.querySelector('button').onclick = function () {
+        fOrig(SERV + '/auth/sair', { method: 'POST', headers: { Authorization: 'Bearer ' + S.token } }).catch(function () {}).then(function () {
+          remOrig.call(LS, 'vincula_sessao_sup'); window.close(); location.href = 'Suporte.html';
+        });
+      };
+      document.body.insertBefore(f, document.body.firstChild);
+    }
     if (V.demo) {
       var b = document.createElement('div');
       b.textContent = 'Modo demonstração · os dados ficam só neste navegador';
@@ -175,7 +202,7 @@
       var l = ev.target.closest && ev.target.closest('a[href="Login.html"],a[href="LoginCliente.html"]');
       if (!l) return;
       if (S && S.token) fOrig(SERV + '/auth/sair', { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + S.token } }).catch(function () {});
-      remOrig.call(LS, 'vincula_sessao');
+      remOrig.call(LS, IMP ? 'vincula_sessao_sup' : 'vincula_sessao');
     }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicarTela); else aplicarTela();
