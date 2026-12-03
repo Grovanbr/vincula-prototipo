@@ -77,9 +77,13 @@ input:focus,select:focus{outline:2px solid #0E7C6B;outline-offset:1px}
   var serv = function () { return (LS.getItem('vincula_servidor') || 'http://127.0.0.1:8787').replace(/\/+$/, ''); };
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
+  // link de teste: ...Login.html?servidor=https://xxxx.trycloudflare.com
+  var sv = q.get('servidor');
+  if (sv && /^https?:\/\/[^\s"'<>]+$/.test(sv)) { LS.setItem('vincula_servidor', sv.replace(/\/+$/, '')); history.replaceState(null, '', location.pathname); }
   $('servidor').value = serv();
   function msg(t, ok) { var m = $('msg'); m.hidden = !t; m.className = ok ? 'ok' : 'erro'; m.textContent = t || ''; }
   if (q.get('motivo') === 'expirou') msg('Sua sessão terminou. Entre de novo.');
+  if (sv && /trycloudflare|https:/.test(sv)) msg('Conectado ao servidor de testes do Vincula. Crie sua conta ou entre.', true);
   function aba(criar) { $('t-entrar').setAttribute('aria-selected', !criar); $('t-criar').setAttribute('aria-selected', !!criar); $('f-entrar').hidden = !!criar; $('f-criar').hidden = !criar; msg(''); }
   $('t-entrar').onclick = function () { aba(false); };
   $('t-criar').onclick = function () { aba(true); };
